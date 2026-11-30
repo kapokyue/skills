@@ -19,12 +19,6 @@
       "skillPath": "skills/productivity/grill-me/SKILL.md",
       "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9"
     },
-    "grill-me-2": {
-      "source": "satya-janghu/agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/grill-me/SKILL.md",
-      "computedHash": ""
-    },
     "grill-with-docs": {
       "source": "mattpocock/skills",
       "sourceType": "github",
