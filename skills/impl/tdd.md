@@ -8,6 +8,10 @@ A good test reads like a specification: "user can checkout with valid cart" tell
 
 A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
 
+## Rules of the loop
+
+**Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
+
 **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 
 ## When to Mock
