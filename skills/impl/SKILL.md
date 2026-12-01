@@ -12,6 +12,8 @@ End when the validation criteria are fully passed.
 
 ## Validation methods
 
+Pull from these dynamically, mixing freely. There is no required count and no domain-locked subset. Use what fits.
+
 [TDD](tdd.md).
 
 Open browser / application and manually verify the UI.
