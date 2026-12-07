@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+
+for service in "$DB_HOST:3306" "$VALKEY_HOST:$VALKEY_PORT" "$OPENSEARCH_HOST:$OPENSEARCH_PORT"; do
+    until nc -z "${service%:*}" "${service#*:}"; do
+        echo "waiting for $service ..."
+        sleep 1
+    done
+done

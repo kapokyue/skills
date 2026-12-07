@@ -1,0 +1,17 @@
+.git
+.github
+.agents
+.copilot
+deploy
+node_modules
+vendor
+var/cache
+var/log
+var/session
+*.env
+.env*
+!*.env.example
+**/*secret*
+**/*credential*
+*.pem
+*.key

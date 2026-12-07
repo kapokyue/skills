@@ -1,0 +1,202 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+usage() {
+    printf 'usage: %s -f <dockerfile> -c <context> -t <tag> [--latest] [--build-arg <arg>]... [--secret <secret>]... [--cache-by=<path>]...\n' "${0##*/}" >&2
+    exit "${1:-1}"
+}
+
+error() {
+    printf 'error: %s\n' "$*" >&2
+    exit 1
+}
+
+image_exists() {
+    local inspect_cmd
+
+    if command -v regctl >/dev/null 2>&1; then
+        inspect_cmd=(regctl manifest get)
+    elif command -v docker >/dev/null 2>&1; then
+        inspect_cmd=(docker buildx imagetools inspect)
+    else
+        return 1
+    fi
+
+    "${inspect_cmd[@]}" "$1" >/dev/null 2>&1
+}
+
+dockerfile=
+context=
+tag=
+build_args_values=()
+secret_values=()
+cache_by_values=()
+is_latest=false
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        -f)
+            [ "$#" -ge 2 ] || error "option -f requires an argument"
+            dockerfile=$2
+            shift 2
+            ;;
+        -c)
+            [ "$#" -ge 2 ] || error "option -c requires an argument"
+            context=$2
+            shift 2
+            ;;
+        -t)
+            [ "$#" -ge 2 ] || error "option -t requires an argument"
+            tag=$2
+            shift 2
+            ;;
+        -h|--help)
+            usage 0
+            ;;
+        --secret)
+            [ "$#" -ge 2 ] || error "option --secret requires an argument"
+            secret_values+=("$2")
+            shift 2
+            ;;
+        --build-arg)
+            [ "$#" -ge 2 ] || error "option --build-arg requires an argument"
+            build_args_values+=("$2")
+            shift 2
+            ;;
+        --cache-by=*)
+            [ -n "${1#--cache-by=}" ] || error "option --cache-by requires a non-empty path"
+            cache_by_values+=("${1#--cache-by=}")
+            shift
+            ;;
+        --latest)
+            is_latest=true
+            shift
+            ;;
+        --)
+            shift
+            break
+            ;;
+        -*)
+            usage
+            ;;
+        *)
+            break
+            ;;
+    esac
+done
+
+[ -n "$dockerfile" ] || usage
+[ -n "$context" ] || usage
+[ -n "$tag" ] || usage
+
+if image_exists "$tag"; then
+    echo "skip: image already exists ($tag)"
+    exit 0
+fi
+
+registry_image=${tag%:*}
+
+cache_ref=
+
+if [ "${#cache_by_values[@]}" -gt 0 ]; then
+    script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+    cache_ref="${registry_image}:buildcache$("${script_dir}/hash.sh" "${cache_by_values[@]}")"
+fi
+
+if [ "$#" -gt 0 ]; then
+    error "unexpected arguments: $*"
+fi
+
+build_with_buildctl() {
+    local dockerfile_dir dockerfile_name output_names
+    local build_args=()
+    local build_arg secret
+
+    dockerfile_dir=$(dirname "$dockerfile")
+    dockerfile_name=$(basename "$dockerfile")
+    output_names=$tag
+
+    if [ "$is_latest" = true ]; then
+        output_names="${output_names},${registry_image}:latest"
+    fi
+
+    build_args=(
+        buildctl-daemonless.sh build
+        --frontend dockerfile.v0
+        --local "context=$context"
+        --local "dockerfile=$dockerfile_dir"
+        --opt "filename=$dockerfile_name"
+        --opt attest:provenance=mode=max
+        --output "type=image,\"name=$output_names\",push=true,compression=zstd,force-compression=true"
+    )
+
+    if [ -n "$cache_ref" ]; then
+        build_args+=(
+            --import-cache "type=registry,ref=$cache_ref"
+            --export-cache "type=registry,ref=$cache_ref,mode=max,compression=zstd"
+        )
+    fi
+
+    if [ "${#build_args_values[@]}" -gt 0 ]; then
+        for build_arg in "${build_args_values[@]}"; do
+            build_args+=(--opt "build-arg:$build_arg")
+        done
+    fi
+
+    if [ "${#secret_values[@]}" -gt 0 ]; then
+        for secret in "${secret_values[@]}"; do
+            build_args+=(--secret "$secret")
+        done
+    fi
+
+    exec "${build_args[@]}"
+}
+
+build_with_docker() {
+    local build_args=()
+    local build_arg secret
+
+    build_args=(
+        docker build
+        -f "$dockerfile"
+        --tag "$tag"
+        --output type=image,compression=zstd,force-compression=true
+        --push
+    )
+
+    if [ "$is_latest" = true ]; then
+        build_args+=(--tag "${registry_image}:latest")
+    fi
+
+    if [ -n "$cache_ref" ]; then
+        build_args+=(
+            --cache-from "type=registry,ref=$cache_ref"
+            --cache-to "type=registry,ref=$cache_ref,mode=max,compression=zstd"
+        )
+    fi
+
+    if [ "${#build_args_values[@]}" -gt 0 ]; then
+        for build_arg in "${build_args_values[@]}"; do
+            build_args+=(--build-arg "$build_arg")
+        done
+    fi
+
+    if [ "${#secret_values[@]}" -gt 0 ]; then
+        for secret in "${secret_values[@]}"; do
+            build_args+=(--secret "$secret")
+        done
+    fi
+
+    build_args+=("$context")
+
+    exec "${build_args[@]}"
+}
+
+if command -v buildctl-daemonless.sh >/dev/null 2>&1; then
+    build_with_buildctl
+elif command -v docker >/dev/null 2>&1; then
+    build_with_docker
+fi
+
+error "neither buildctl-daemonless.sh nor docker is available"

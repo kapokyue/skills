@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+compile_file() {
+	local input_file="$1"
+	local output_file="${2:-${input_file%.k}.yaml}"
+
+	if [ "${input_file##*.}" != "k" ]; then
+		echo "Expected a .k file: $input_file" >&2
+		exit 1
+	fi
+
+	mkdir -p "$(dirname "$output_file")"
+	kcl run "$input_file" --output "$output_file" --no_style
+
+    echo "Created $output_file"
+}
+
+if [ "$#" -eq 0 ]; then
+	while IFS= read -r input_file; do
+		compile_file "$input_file"
+	done < <(find deploy -type f -name 'kustomization.k')
+	exit 0
+fi
+
+if [ "$#" -gt 2 ]; then
+	echo "Usage: $(basename "$0") [path/to/file.k [path/to/file.yaml]]" >&2
+	exit 1
+fi
+
+compile_file "$@"

@@ -1,0 +1,98 @@
+version: v2beta1
+
+name: APP_NAME
+
+vars:
+  REGISTRY: REGISTRY.example.com/NAMESPACE/APP_NAME
+  APP_BASE_IMAGE: ${REGISTRY}/APP_NAME-base
+  APP_IMAGE: ${REGISTRY}/APP_NAME
+
+pipelines:
+  dev: |-
+    ensure_docker_desktop
+    build_images app-base
+    create_deployments local
+    start_dev --all
+
+  deploy-staging: |-
+    ensure_staging_context
+    build_images app-base
+    build_images app
+    create_deployments staging
+
+functions:
+  ensure_docker_desktop: |-
+    if [ "$DEVSPACE_CONTEXT" != "docker-desktop" ]; then
+      echo "Error: switch to the docker-desktop context for local development."
+      exit 1
+    fi
+
+  ensure_staging_context: |-
+    if [ -z "$STAGING_KUBE_CONTEXT" ]; then
+      echo "Error: set STAGING_KUBE_CONTEXT before staging deployment."
+      exit 1
+    fi
+    kubectl config use-context "$STAGING_KUBE_CONTEXT"
+
+images:
+  app-base:
+    image: ${APP_BASE_IMAGE}
+    tags:
+      - $(bin/hash.sh docker/base)
+    custom:
+      command: |-
+        bin/image-build \
+        -f docker/base/Dockerfile \
+        -c docker/base \
+        -t ${runtime.images.app-base} \
+        --latest
+
+  app:
+    image: ${APP_IMAGE}
+    tags:
+      - $(git rev-parse --short HEAD)
+    custom:
+      command: |-
+        bin/image-build \
+        -f docker/app/Dockerfile \
+        -c . \
+        -t ${runtime.images.app} \
+        --build-arg APP_BASE_IMAGE=${runtime.images.app-base} \
+        --secret id=APP_BUILD_SECRET \
+        --cache-by=dependency.lock
+
+deployments:
+  local:
+    kubectl:
+      kustomize: true
+      manifests:
+        - deploy/overlays/local
+      kustomizeArgs:
+        - --enable-helm
+
+  staging:
+    kubectl:
+      kustomize: true
+      manifests:
+        - deploy/overlays/staging
+      kustomizeArgs:
+        - --enable-helm
+
+dev:
+  app:
+    labelSelector:
+      app: APP_NAME
+    devImage: ${runtime.images.app-base}
+    sync:
+      - path: ./:/app
+        excludePaths:
+          - .git/
+          - /deploy/
+        initialSync: preferLocal
+
+hooks:
+  - name: kcl-compile
+    events:
+      - before:deploy
+    command: |-
+      [ -z "$SKIP_KCL" ] && bin/kcl-compile || echo "Skipping KCL compilation"
