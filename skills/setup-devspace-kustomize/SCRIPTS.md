@@ -29,6 +29,13 @@ Example use cases:
 
 Existing files are preserved by default. `--force` replaces scaffold-generated files.
 
+When setup creates or replaces `deploy/bases/ngingress/helm.k`, it resolves the
+latest nginx-ingress chart version from the OCI repository declared in that
+template and updates the generated project copy. The lookup runs after Helm is
+installed, and setup stops with an error if the registry lookup or version
+cannot be resolved. Existing Helm declarations are left unchanged unless
+`--force` replaces the scaffold file.
+
 ## validate-devspace-k8s
 
 Validates the scaffolded project by checking tools, compiling all `kustomization.k` files, rendering overlays, and sending manifests through kubectl client dry-run.
