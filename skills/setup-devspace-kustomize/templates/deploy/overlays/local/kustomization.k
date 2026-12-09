@@ -12,3 +12,12 @@ resources = [
 helmCharts = [
     ngingress.helm
 ]
+
+configMapGenerator = [
+    {
+        name = "app-env"
+        envs = [
+            ".env"
+        ]
+    }
+]

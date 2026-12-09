@@ -7,10 +7,21 @@ resources = [
     "../../bases/app"
 ]
 
+namePrefix = "staging-"
+
+labels = [
+    {
+        pairs = {
+            environment = "staging"
+        }
+        includeSelectors = True
+        includeTemplates = True
+    }
+]
+
 configMapGenerator = [
     {
         name = "app-env"
-        behavior = "merge"
         envs = [
             ".env"
         ]

@@ -1,13 +1,51 @@
 # Reusable Scripts
 
-The skill includes copies of the repository's reusable setup scripts:
+The skill separates setup scripts from project script templates:
 
-- `scripts/kcl-compile`
-- `scripts/image-build`
-- `scripts/hash.sh`
-- `scripts/wait-for-service`
+- `scripts/setup-project.sh`: executed by the skill or a human to scaffold a project.
+- `scripts/validate-devspace-k8s.sh`: skill validation script invoked from inside the target project.
+- `templates/bin/kcl-compile`: project script template installed into `bin/kcl-compile`.
+- `templates/bin/image-build`: project script template installed into `bin/image-build`.
+- `templates/bin/hash.sh`: project script template installed into `bin/hash.sh`.
+- `templates/bin/wait-for-service`: project script template installed into `bin/wait-for-service`.
 
-Copy them to the target project's `bin/` directory when the project does not already provide equivalent scripts.
+Call `scripts/setup-project.sh` from the project root. The setup script creates missing directories and installs scripts and templates without overwriting existing files. Use `--force` only to replace explicitly generated files.
+
+## setup-project
+
+Example use cases:
+
+- Scaffold a new project from the project root:
+
+  ```sh
+  ~/.agents/skills/setup-devspace-kustomize/scripts/setup-project.sh
+  ```
+
+- Restore or replace scaffold-generated files after reviewing changes:
+
+  ```sh
+  ~/.agents/skills/setup-devspace-kustomize/scripts/setup-project.sh --force
+  ```
+
+Existing files are preserved by default. `--force` replaces scaffold-generated files.
+
+## validate-devspace-k8s
+
+Validates the scaffolded project by checking tools, compiling all `kustomization.k` files, rendering overlays, and sending manifests through kubectl client dry-run.
+
+Example use cases:
+
+- Validate both default overlays:
+
+  ```sh
+  ~/.agents/skills/setup-devspace-kustomize/scripts/validate-devspace-k8s.sh
+  ```
+
+- Validate selected overlays:
+
+  ```sh
+  ~/.agents/skills/setup-devspace-kustomize/scripts/validate-devspace-k8s.sh deploy/overlays/local deploy/overlays/staging
+  ```
 
 ## kcl-compile
 
@@ -145,7 +183,7 @@ The hash includes relative paths and file contents, making it suitable for a sta
 
 ## wait-for-service
 
-Waits indefinitely until TCP services accept connections. The copied repository version targets database, cache, and search environment variables. Adapt the service list and ports for the target application.
+Waits indefinitely until TCP services accept connections. The included example targets database, cache, and search environment variables. Adapt the service list and ports for the target application.
 
 Usage:
 

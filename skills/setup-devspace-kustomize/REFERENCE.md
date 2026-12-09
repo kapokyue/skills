@@ -107,11 +107,11 @@ Never:
 - Put passwords or tokens in `ARG`, `ENV`, labels, or shell history.
 - Copy `.env`, credential files, private keys, or local kubeconfigs into image layers.
 - Use `latest` for a production image when an immutable tag or digest is available.
-- Build from an oversized context; keep [templates/.dockerignore](templates/.dockerignore) conventions up to date.
+- Build from an oversized context; create `.dockerignore` when missing, and preserve existing project rules.
 
 ## Secret model
 
-Use environment variables for local and CI bootstrap, and an external secret operator or secret store for cluster-managed environments. The skill may create placeholder `.env.example` files but must not populate `.env` files with real values.
+Use environment variables for local and CI bootstrap, and an external secret operator or secret store for cluster-managed environments. The setup creates overlay `.env` files only with placeholders; never populate them with real secret values.
 
 Suggested names:
 

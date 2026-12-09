@@ -8,6 +8,8 @@ This example describes the current Magento-shaped repository without its private
 devspace.yaml
 mise.toml
 kcl.mod
+kcl.mod.lock
+main.k
 bin/kcl-compile
 docker/
   php-nginx-base/
