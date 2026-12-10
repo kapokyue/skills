@@ -1,43 +1,22 @@
-TDD is the red → green loop.
+## The loop
 
-## What a good test is
+Work in **vertical slices**: each test is a **tracer bullet** responding to what the last cycle taught you.
 
-Tests verify behavior through public interfaces, not implementation details. Code can change entirely; tests shouldn't.
+1. **Red:** Write one test at a single **seam** for one user-facing capability. Run it and observe it fail for the missing behavior before writing implementation.
+2. **Green:** Write the minimal implementation to make that test pass. Run the suite and observe it pass before starting the next slice.
+3. **Repeat:** Let the passing slice inform the next test rather than pre-writing tests in bulk.
 
-A good test reads like a specification: "user can checkout with valid cart" tells you exactly what capability exists, and it survives refactors because it doesn't care about internal structure.
+## Test design
 
-A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
+* **Live at seams:** A **seam** is the public boundary where you observe behavior without reaching into internals or asserting through side channels (e.g., querying the database directly). Write each test to read like a **specification** ("user can checkout with valid cart") so refactors never break it.
+* **Independent expected values:** Derive assertions from an independent source of truth — a known-good literal, a worked example, or the spec — never by recomputing the implementation's logic (no tautological tests).
 
-## Rules of the loop
+## Mocking
 
-**Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
+Mock only at **system boundaries**:
 
-**One slice at a time.** One seam, one test, one minimal implementation per cycle.
+* External APIs (payment, email, third-party services)
+* Time and randomness
+* Databases and file system: prefer a test DB or temp directory; if none is available in the environment, ask the user to confirm before mocking them
 
-## When to Mock
-
-Mock at **system boundaries** only:
-
-- External APIs (payment, email, etc.)
-- Databases (sometimes - prefer test DB)
-- Time/randomness
-- File system (sometimes)
-
-Don't mock:
-
-- Your own classes/modules
-- Internal collaborators
-- Anything you control
-
-Prefer style:
-
-- Each mock returns one specific shape
-- No conditional logic in test setup
-- Easier to see which endpoints a test exercises
-- Type safety per endpoint
-
-## Anti-patterns
-
-- **Implementation-coupled**: mocks internal collaborators, tests private methods, or verifies through a side channel (querying the database instead of using the interface). The tell: the test breaks when you refactor but behavior hasn't changed.
-- **Tautological**: the assertion recomputes the expected value the way the code does (`expect(add(a, b)).toBe(a + b)`, a snapshot derived by hand the same way, a constant asserted equal to itself), so it passes by construction and can never disagree with the code. Expected values must come from an independent source of truth: a known-good literal, a worked example, the spec.
-- **Horizontal slicing**: writing all tests first, then all implementation. Bulk tests verify _imagined_ behavior: you test the _shape_ of things rather than user-facing behavior, the tests go insensitive to real changes, and you commit to test structure before understanding the implementation. Work in **vertical slices** instead: one test → one implementation → repeat, each test a **tracer bullet** that responds to what the last cycle taught you.
+Keep every mock stateless and branchless, returning one typed shape per boundary call.
