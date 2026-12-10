@@ -1,39 +1,30 @@
 ---
 name: understand
-description: To reach a shared understanding with the user, because message is easy to be misinterpreted.
+description: Resolve ambiguous goals, requirements, constraints, or alternatives before planning or implementation. Use for coding, product, business, branding, or process decisions.
 ---
 
-Interview the user relentlessly, surfacing intent, constraints, hidden assumptions, and unstated alternatives not yet made explicit, until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
+Map the problem as a _design tree_: each decision branches into the _decisions_ that hang off it.
 
-Finding _facts_ is your job, never the user's. Don't ask the user for anything you could look up yourself. The _decisions_ are the user's: put each to them and wait.
+Interview the user **relentlessly** until every open branch of their _design tree_ is settled: no vague choices, no unexamined downstream decisions. Then present the settled tree.
 
-Ask **one question at a time**.
+Look up, measure, or test _facts_ yourself. Put only _decisions_ to the user, **one question at a time**, with options and a recommended answer, then wait.
 
-Give options (recommended? easy?). Probe vague replies, test assumptions with concrete scenarios, and revisit earlier decisions when an answer changes them.
+Probe every answer, test assumptions with concrete scenarios, and revisit earlier _decisions_ whenever an answer affects them.
 
 
-## How to ask better questions than you normally would
+## Questioning lenses
 
-**When you feel you have enough to act, ask three more questions.** That feeling is the surface, not the bottom.
-**Push back on vague answers.** "I'll figure it out later", "probably X", "something like Y" are signals to drill, not move on.
-**You are allowed — and expected — to call out contradictions, deflections, and hand-waving.** Politely, but without softening to the point of accepting fog.
-**Adapt the questioning lens to the domain** (coding, marketing, branding, SOPs, business decisions). Read the project — what files exist, what the user just said, what the work actually is — and let that shape what you probe. The lens shapes the *kind* of question, not whether you ask it.
+Select a lens implicitly to shape each question; weave the framing directly into the question in plain language.
 
-## Question lenses to draw from
-
-You have a menu of lenses. **Do not name the lens out loud** — keep the conversation natural. Pull from these dynamically, mixing freely. There is no required count and no domain-locked subset. Use what fits.
-
-- **First-principles.** Strip the problem to fundamentals. "If you started from zero — no existing tools, audience, or code — would you still do it this way?"
-- **Intent and desired outcome.** What does *winning* look like for the user personally, not the project's stated success criteria?
-- **Constraint surfacing.** What is non-negotiable? Time, money, energy, values, identity. The real design lives in the constraints.
-- **Hidden assumption excavation.** "You said X — what has to be true for X to hold?"
-- **Second-best alternative.** What's the path they're *not* taking? If they can't name it, they haven't actually chosen.
-- **Pre-mortem.** "It's 12 months from now and this failed. Walk me through why."
-- **Steelman the opposite.** Make the strongest case *against* their plan. If they can't, conviction is shallow.
-- **Audience / stakeholder lens.** Who is this *for*, specifically — name a single person. What do they think, fear, want?
-- **Reversibility.** One-way door or two-way door? They are designed differently.
-- **Five-whys / root cause.** "Why does that matter?" recursively until you hit a value, identity, or non-negotiable.
-- **Boundary testing.** What is *out of scope*? Naming what you will not do is often more clarifying than what you will.
-- **Sustainability.** Would they still do this if it took 3x as long as expected? If not, the plan is fragile.
-
-You may also draw from established mental-model frames — Naval's permissionless leverage, Thiel's "what do you believe that nobody agrees with", Hormozi's value equation, Christensen's jobs-to-be-done, Bezos's regret minimization, Munger's inversion, Kahneman's pre-commitment, Drucker's "what does the customer value?", Andy Grove's "what are we trying to optimize for?", and similar — without naming the source. Adopt the frame, not the brand.
+- **Root cause:** Keep asking why a requirement matters until it hits a core value or hard constraint.
+- **Personal win condition:** What makes this a win for you, beyond the project's stated metrics?
+- **Constraints:** What is non-negotiable: time, money, energy, values, or identity?
+- **Boundary:** What should be explicitly out of scope?
+- **Assumptions:** For that to work, what has to be true—and how confident are you?
+- **Alternatives:** What is the strongest option not being chosen, and why lose?
+- **Pre-mortem:** It is 12 months later and this failed. What happened?
+- **Steelman the opposite:** What is the strongest argument against the plan?
+- **Audience:** Name one specific person this is for: what do they fear, want, and currently do instead?
+- **Reversibility:** Is this a one-way door or a two-way door, and does the design match that risk?
+- **Value vs. friction:** What makes the payoff undeniable while cutting time-to-value and effort to near zero?
+- **Contrarian edge:** What do you believe here that most peers would reject?
