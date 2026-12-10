@@ -4,20 +4,17 @@ description: Implement the discussed deliverable with validation.
 disable-model-invocation: true
 ---
 
-depends skills: `understand`
+**Lock validation criteria:** Invoke skill `understand` to build a _design tree_ for concrete, checkable validation criteria for the deliverable. Wait for explicit user sign-off before implementing the deliverable.
 
-Make shared understanding of the validation criteria with the user before the implementation. You are allowed and expected to experiment with / create tools (commands, helper scripts, debugging techniques, etc.) that can help you find, verify, and meet the criteria.
+**Build a tight feedback loop:** Build or experiment with commands, helper scripts, or debug harnesses starting while building the _design tree_, so the criteria are grounded in what the tools can actually verify.
 
-Build the right feedback loop, and the bug is 90% fixed.
-
-End when the validation criteria are fully passed.
+**Implement and verify:** Iterate until every agreed criterion passes with observed evidence.
 
 ## Validation methods
 
-Pull from these dynamically, mixing freely. There is no required count and no domain-locked subset. Use what fits.
+Combine from these—or propose your own—to fit the deliverable:
 
-- [TDD](tdd.md).
-- Open browser / application and manually verify the UI.
+- [TDD](tdd.md) — when behaviour can be specified as automated tests.
+- Open the browser or application and guide the user to verify the UI.
 - Screenshot comparison.
 - Peer review with the user.
-- etc.
