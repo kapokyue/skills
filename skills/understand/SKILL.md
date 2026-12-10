@@ -1,11 +1,11 @@
 ---
 name: understand
-description: Resolve ambiguous goals, requirements, constraints, or alternatives before planning or implementation. Use for coding, product, business, branding, or process decisions.
+description: Design-tree interview to settle open decisions
 ---
 
 Map the problem as a _design tree_: each decision branches into the _decisions_ that hang off it.
 
-Interview the user **relentlessly** until every open branch of their _design tree_ is settled: no vague choices, no unexamined downstream decisions. Then present the settled tree.
+Interview the user **relentlessly** until every open branch of their _design tree_ resolves to a concrete choice and its downstream consequences.
 
 Look up, measure, or test _facts_ yourself. Put only _decisions_ to the user, **one question at a time**, with options and a recommended answer, then wait.
 
@@ -21,7 +21,7 @@ Select a lens implicitly to shape each question; weave the framing directly into
 - **Constraints:** What is non-negotiable: time, money, energy, values, or identity?
 - **Boundary:** What should be explicitly out of scope?
 - **Assumptions:** For that to work, what has to be true—and how confident are you?
-- **Alternatives:** What is the strongest option not being chosen, and why lose?
+- **Alternatives:** What is the strongest option not being chosen, and why reject it?
 - **Pre-mortem:** It is 12 months later and this failed. What happened?
 - **Steelman the opposite:** What is the strongest argument against the plan?
 - **Audience:** Name one specific person this is for: what do they fear, want, and currently do instead?
