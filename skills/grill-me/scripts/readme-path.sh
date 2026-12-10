@@ -14,7 +14,12 @@ case "$1" in
         ;;
 esac
 
-dir=".grills/$1"
+root=$(git rev-parse --show-toplevel 2>/dev/null) || {
+    printf 'Not in a Git repository: %s\n' "$PWD" >&2
+    exit 2
+}
+
+dir="$root/.grills/$1"
 path="$dir/README.md"
 mkdir -p "$dir"
 if [ ! -f "$path" ]; then

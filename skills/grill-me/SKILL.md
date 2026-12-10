@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 Invoke skill `understand` to interview the user until the _design tree_ is settled.
 
-Locate the feature README in the known feature directory; if unknown, run `sh <skill-directory>/scripts/readme-path.sh <feature-slug:[a-z0-9-]>` from the repository root and use its printed path directly.
+Locate the feature README in the known feature directory; if unknown, run `sh <skill-directory>/scripts/readme-path.sh <feature-slug:[a-z0-9-]>` in the repository and use its printed path directly.
 
 Record the settled _design tree_ to that README as a _concept graph_ of durable knowledge, accounting for every settled branch:
 
