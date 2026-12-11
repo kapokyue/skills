@@ -5,7 +5,7 @@ description: Design-tree interview to settle open decisions
 
 Map the problem as a _design tree_: each decision branches into the _decisions_ that hang off it.
 
-Interview the user **relentlessly** until every open branch of their _design tree_ resolves to a concrete choice and its downstream consequences.
+Interview the user **relentlessly** until every open branch of their _design tree_ is settled: resolves to a concrete choice and its downstream consequences.
 
 Look up, measure, or test _facts_ yourself. Put only _decisions_ to the user, **one question at a time**, with options and a recommended answer, then wait.
 
