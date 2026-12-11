@@ -1,0 +1,19 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+local linters = new Mapping<String, Step> {
+    ["bun_fmt"] = Builtins.bun_fmt
+}
+
+hooks {
+    ["pre-commit"] {
+        fix = true
+        steps = linters
+    }
+    ["fix"] {
+        steps = linters
+    }
+    ["check"] {
+        steps = linters
+    }
+}

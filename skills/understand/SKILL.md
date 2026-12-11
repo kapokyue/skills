@@ -11,7 +11,6 @@ Look up, measure, or test _facts_ yourself. Put only _decisions_ to the user, **
 
 Probe every answer, test assumptions with concrete scenarios, and revisit earlier _decisions_ whenever an answer affects them.
 
-
 ## Questioning lenses
 
 Select a lens implicitly to shape each question; weave the framing directly into the question in plain language.

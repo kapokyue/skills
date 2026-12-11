@@ -1,2 +1,6 @@
 [tools]
-node = "26"
+bun = "latest"
+hk = "latest"
+
+[hooks]
+postinstall = ["hk install"]

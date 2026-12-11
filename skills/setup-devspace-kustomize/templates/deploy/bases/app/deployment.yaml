@@ -13,8 +13,8 @@ spec:
         app: app
     spec:
       containers:
-      - name: app
-        image: APP_IMAGE
-        ports:
-        - name: http
-          containerPort: 8080
+        - name: app
+          image: APP_IMAGE
+          ports:
+            - name: http
+              containerPort: 8080

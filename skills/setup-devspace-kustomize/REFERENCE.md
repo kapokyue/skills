@@ -33,14 +33,14 @@ The portable source of truth is split:
 
 Avoid duplicating one value in DevSpace, KCL, and Kustomize. Choose the nearest source of truth:
 
-| Value | Source |
-| --- | --- |
-| Image build context and tags | DevSpace |
-| Namespace/domain/storage/scheduling values | KCL and overlay variables |
-| Kubernetes object structure | Kustomize base YAML |
-| Environment-only patches | Kustomize overlay YAML or KCL-generated overlay YAML |
-| Non-secret runtime values | ConfigMaps or `.env` |
-| Secrets | Environment variables or external secret resources |
+| Value                                      | Source                                               |
+| ------------------------------------------ | ---------------------------------------------------- |
+| Image build context and tags               | DevSpace                                             |
+| Namespace/domain/storage/scheduling values | KCL and overlay variables                            |
+| Kubernetes object structure                | Kustomize base YAML                                  |
+| Environment-only patches                   | Kustomize overlay YAML or KCL-generated overlay YAML |
+| Non-secret runtime values                  | ConfigMaps or `.env`                                 |
+| Secrets                                    | Environment variables or external secret resources   |
 
 ## Generated Kustomize files
 
@@ -153,15 +153,15 @@ Vendored charts are appropriate when builds must run offline or chart drift is u
 
 ## Verification matrix
 
-| Check | Local | Staging |
-| --- | --- | --- |
-| Tool availability | Required | Required |
-| KCL compile | Required | Required |
-| Kustomize build | Required | Required |
-| kubectl client dry-run | Required | Required |
-| Cluster context | `docker-desktop` | Explicit staging context |
-| Namespace | Overlay-defined | Explicit staging namespace |
-| Ready workloads | Required | Required |
-| Purge/redeploy smoke test | Required | Optional or isolated |
+| Check                     | Local            | Staging                    |
+| ------------------------- | ---------------- | -------------------------- |
+| Tool availability         | Required         | Required                   |
+| KCL compile               | Required         | Required                   |
+| Kustomize build           | Required         | Required                   |
+| kubectl client dry-run    | Required         | Required                   |
+| Cluster context           | `docker-desktop` | Explicit staging context   |
+| Namespace                 | Overlay-defined  | Explicit staging namespace |
+| Ready workloads           | Required         | Required                   |
+| Purge/redeploy smoke test | Required         | Optional or isolated       |
 
 When a cluster is unavailable, stop after static validation and report exactly which runtime checks could not run.
