@@ -7,13 +7,13 @@ Map the problem as a _design tree_: each decision branches into the _decisions_ 
 
 Interview the user **relentlessly** until every open branch of their _design tree_ is settled: resolves to a concrete choice and its downstream consequences.
 
-Look up, measure, or test _facts_ yourself. Put only _decisions_ to the user, **one question at a time**, with options and a recommended answer, then wait.
+Look up, measure, or test _facts_ yourself. Put only _decisions_ to the user, **one question at a time**, with options and a marked recommendation, then wait.
 
 Probe every answer, test assumptions with concrete scenarios, and revisit earlier _decisions_ whenever an answer affects them.
 
 ## Questioning lenses
 
-Select a lens implicitly to shape each question; weave the framing directly into the question in plain language.
+Select a lens implicitly to shape each question and its options; weave the framing directly into the question in plain language.
 
 - **Root cause:** Keep asking why a requirement matters until it hits a core value or hard constraint.
 - **Personal win condition:** What makes this a win for you, beyond the project's stated metrics?
