@@ -1,81 +1,115 @@
 ---
 name: writing-for-agents
-description: Writing documents for agents. Use when creating or editing skills, or modifying AGENTS.md or CLAUDE.md.
+description: Create, audit, or refactor agent instruction documents (skills, AGENTS.md, system prompts, and disclosed reference files).
 ---
 
-Reference for writing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.
+Design for a repeatable _process_; pull structural **levers** to make that loop predictable.
 
-When the document you're writing is a skill, read [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) for frontmatter, invocation choice, and router skills.
+## Execution Workflow
 
-## Context pointers
+Every audit, draft, and check uses the **rubric**: `## Levers`.
 
-A **context pointer** is a reference held in the agent's context that names some out-of-context material and encodes the condition for reaching it. A skill's description is one; a line in `AGENTS.md` naming a doc is the same object. The pointer's _wording_, not its target, decides when the agent reaches the material, and how reliably. A must-have target behind a weakly worded pointer is a variance bug: sharpen the wording first, and inline the material only if sharpening fails.
+**When targeting a skill or its disclosed reference files:** Read [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) before auditing or starting Step 1.
 
-A pointer does two jobs: state what the material is, and list the **branches** that should trigger reaching it (a branch is a distinct case the document handles, so different runs take different paths through it). Every word of an always-loaded pointer costs on every turn, so it earns even harder pruning than the body:
+**Entry routing**:
 
-- **Front-load the leading word**: the pointer is where it does its triggering work.
-- **One trigger per branch.** Synonyms that rename a single branch are one branch written twice; collapse them and keep only genuinely distinct branches.
-- **Cut identity the body already carries.**
+- **Create**: Start at Step 1.
+- **Existing target document (audit or refactor)**: Inspect the target document and any linked reference files first. Run a **line inventory**, diagnose every violation against the **rubric**, and run Step 3's **adversarial trigger check** on every existing **context pointer**. If the user only asked for an audit, stop and deliver the report; otherwise carry those findings into Step 1 to settle via `understand`.
 
-## The two loads
+Advance only after meeting a step's completion criterion.
 
-Every document and pointer you add spends one of two budgets:
+### Step 1: Map & Settle the _design tree_
 
-- **Context load** is the cost of always-loaded material on the agent's window: an `AGENTS.md` line, a skill description, anything sitting in context every turn, spending tokens and attention whether or not it fires.
-- **Cognitive load** is the cost on the human: which documents exist and when to reach for each. The human is the index. Not a cost to minimise: it is the price of human agency; spend it where human judgement matters, remove it where it does not.
+Requires `understand` (fail-fast) so its _design tree_ and fact-lookup rules govern discovery.
 
-Material reached only through a pointer escapes context load at the price of the pointer's own line; material with no pointer at all rides entirely on cognitive load.
+Map the target document's _design tree_ around the **rubric** (e.g., **degrees of freedom**, **context load** vs. **cognitive load**, **bounded context**, **progressive disclosure**). Settle every open branch and revisit any _decisions_ via `understand`.
 
-## Information hierarchy
+> **Completion criterion:** Every branch on the _design tree_ is settled with the user, and all target-relevant inspectable environment facts are extracted. **Failure routing**: If a required environment or runtime fact cannot be inspected, halt and surface the gap to the user before proceeding.
 
-A document is built from two content types: **steps** (the ordered actions the agent performs) and **reference** (definitions, rules, facts consulted on demand). The two mix freely: all steps (a recipe), all reference (a review's rules, this skill), or both. The core decision is where each piece sits on the **information hierarchy**, a ladder ranked by how immediately the agent needs the material:
+### Step 2: Architect Hierarchy & Draft
 
-1. **In-file step** is the primary tier: what the agent does, in order.
-2. **In-file reference** is consulted on demand. Often a legitimately flat peer-set (every rule of a review on one rung), which is a fine arrangement, not a smell.
-3. **Disclosed reference** is pushed out into a separate file, reached by a context pointer, loaded only when the pointer fires. Spans a sibling file in the same folder through fully external reference that lives anywhere and any document can point at.
+Draft the target document freely from the settled _design tree_. Match each section to its **degrees of freedom** and apply the **rubric** directly.
 
-Push too little down and the top bloats; push too much and you hide material the agent actually needs. That tension is the whole decision.
+> **Completion criterion:** Full draft written with zero placeholders, every constrained procedural step ending on a checkable criterion, every applicable **rubric** rule matching each section's **degrees of freedom** satisfied, and for edits, 100% of non-deleted lines from the **line inventory** accounted for. **Failure routing**: If drafting exposes a missing or contradictory requirement, halt and route back to Step 1 to settle the branch.
 
-**Progressive disclosure** is the move down the ladder (out of the main file and behind a pointer) so the top stays legible. Not primarily a token optimisation: it is how the hierarchy is protected. Branching is the cleanest disclosure test: inline what every branch needs, and push behind a pointer what only some branches reach. When a document has steps, in-file reference that should be disclosed buries them and turns attending to them into a coin-flip: a variance lever, not just a legibility one.
+### Step 3: Cold-Reader Gate & Improve Loop
 
-**Co-location** is the within-file companion: where the ladder decides _how far down_ a piece sits, co-location decides _what sits beside it_ once there. Keep a concept's definition, rules, and caveats under one heading rather than scattered, so reading one part brings its neighbours with it. The test: the document should read like documentation written for the agent. Grouped material reads that way; scattered material does not. (Distinct from duplication: that repeats one meaning in two places; scattering fragments one meaning across many.)
+Break author blindness and long-conversation drift by verifying the draft without chat history. Repeat until a pass produces zero unresolved failures.
 
-**Sprawl** is the failure mode here: a document simply too long, even when every line is live and unique. Attention thins across the excess, and every extra line is one more to keep relevant. The cure is the ladder: disclose reference behind pointers, and split by branch or sequence so each path carries only what it needs.
+**Fresh auditor** _(fresh context, high reasoning)_: Run in a single pass without dispatching nested subagents; send _only_ the draft, its linked files, and the **rubric**. Flag every violation against the **rubric**, plus any contradiction with an out-of-target environment doc to surface to the human caller.
 
-## Steps and completion criteria
+**Adversarial trigger check** _(fresh context, low reasoning)_: Run on every new or changed pointer during refactors, or every existing pointer during standalone audits. Send _only_ the pointer/description (never the body) alongside real sibling pointers if available. Test 3 adversarial prompts: an implicit true positive (zero pointer keywords), a keyword-trap near-miss (shares keywords, should not fire), and a branch edge case (or sibling-boundary collision when real siblings exist).
 
-Every step ends on a **completion criterion**, the condition that tells the agent the work is done. Two properties make it a lever:
+**Reconcile & patch** _(main agent, high reasoning)_: Filter auditor flags against live environment facts and observed past failures so **empirical guardrails** are not deleted as false no-ops. Patch every confirmed failure using the **rubric**.
 
-- **Clarity**: can the agent tell done from not-done? A vague bound ("understanding reached") invites **premature completion**: ending the step before it is genuinely done, attention slipping to _being done_. The visible steps still ahead (the **post-completion steps**) supply the pull; the criterion's clarity is the resistance. Defend in order: **sharpen the bound first** (local and cheap); only if it is irreducibly fuzzy _and_ you observe the rush, hide the later steps by splitting the sequence. Hiding only works across a real context boundary (a hand-off or a subagent dispatch; an inline call leaves the later steps in context and clears nothing).
-- **Demand**: how much it requires. "Every modified model accounted for" forces thorough work where "produce a change list" does not. Demand drives **legwork** (the digging the agent does within the work, latent in the wording rather than written as its own step), and it is not step-bound: "every rule applied" binds a body of flat reference just as "every step done" binds a sequence, which is how an all-reference document still carries an exhaustiveness bar.
+_No-subagent fallback_: Run the **rubric** audit directly as a cold reader, ignoring chat history except during reconciliation. Treat any in-context **adversarial trigger check** as a lower-confidence proxy because the body is already in context, and flag critical pointers for verification in a fresh session.
 
-The strongest criteria are both checkable and exhaustive.
+> **Completion criterion**: A full verification pass produces zero unresolved **rubric** or trigger failures, and a concise summary is delivered listing key structural changes and, for edits, what was kept, collapsed, disclosed, sharpened, or deleted. **Failure routing**: Patch local wording, hierarchy, internal contradiction, trade-off, trigger, and pruning failures autonomously; surface contradictions with out-of-target environment docs to the human caller. If a failure repeats across passes, exposes an unsettled design decision, or stems from an observed past failure that requires a structural fix, halt and route back to Step 1.
 
-## When to split
+---
 
-Splitting one document into two spends one of the two loads, so split only when the cut earns it:
+## Levers
 
-- **By sequence**: split a run of steps where the post-completion steps tempt the agent to rush the one in front of it. Keeping them out of view drives more legwork on the current task. Beware the reverse: merging sequences exposes each step's later steps to what follows, inviting premature completion.
-- **By invocation**, skill-specific: see [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md).
+### Degrees of Freedom
 
-## Leading words
+Calibrate prescriptiveness per section to decide which levers to pull.
 
-A **leading word** is a compact concept already living in the model's pretraining that the agent thinks with while running the document (_lesson_, _fog of war_, _tracer bullets_). Repeated as a token, never as a sentence, it accumulates a distributed definition and anchors a whole region of behaviour in the fewest tokens, by recruiting priors the model already holds. Coining your own works if you define it clearly, but a made-up word recruits no priors: you pay in definition tokens what a pretrained word gives free; reach for an existing word first.
+_Agent breaks when reality deviates, or scripts bloat context_ → **Over-specified freedom**: Use intent, **anchor words**, and principles for judgment and drafting (high freedom), or minimal shape-locking examples for consistent reports (medium freedom).
 
-It anchors twice. In the body, _execution_: the agent reaches for the same behaviour every time the word appears, and inside flat reference it focuses attention on a class of thing to look for. In a pointer, _invocation_: when the same word lives in your prompts, your docs, and your codebase, the agent links that shared language to the material and reaches it more reliably.
+_Fragile gates, ordering constraints, or irreversible actions misfire_ → **Under-specified freedom**: Lock down with strict steps, exhaustive **completion criteria**, **failure routing**, and hard guardrails (low freedom).
 
-Hunt for opportunities to refactor with leading words. A triad spelled out at three sites, a pointer spending a sentence to gesture at one idea. Each is a passage begging to collapse into a single token:
+### Context Pointers & The Two Loads
 
-- "fast, deterministic, low-overhead" → _tight_ (a _tight_ loop).
-- "a loop you believe in" → _red_, turning a fuzzy gate into a binary observable state (the loop goes _red_ on the bug, or it doesn't).
+_Must-have doc loads like a coin-flip_ → **Variance bug**: A **context pointer** names out-of-context material and encodes when to load it; its _wording_, not its target, governs activation. Sharpen pointer wording before inlining any target: front-load trigger verbs and keywords, keep one trigger per distinct branch (collapse synonyms), and cut identity already in the body.
 
-You win twice: fewer tokens, and a sharper hook for the agent to hang its thinking on. Assume every document is carrying restatements that leading words retire. Go find them.
+_Unused docs burn tokens every turn, or humans forget what to invoke_ → **Context load vs. cognitive load**: Pointer-reached docs pay permanent **context load** on every turn; unpointed docs ride entirely on human **cognitive load**. Spend context load only when autonomous reach justifies it; cut unused pointers, and add a router when unpointed docs outgrow recall.
 
-**Negation** is the failure mode beside this lever: steering by prohibition drags the forbidden behaviour into context and makes it _more_ available, not less. _Don't think of an elephant_, and the elephant is all there is; the negation is a weak modifier the strongly-activated concept overruns, so the ban half-reads as an instruction to do the thing. Prompt the **positive**: state the target behaviour ("write one-line comments") so the banned one is never spoken. A prohibition earns its place only as a hard guardrail you cannot phrase positively; even then, pair it with the positive target so attention lands on what to do.
+### Information Hierarchy
 
-## Pruning
+_Steps and reference rules are interleaved in the same block_ → **Separation of concerns**: Separate ordered **steps** from on-demand **reference** inside the file so procedural flow stays scannable.
 
-- Keep each meaning in a **single source of truth**: one authoritative place, so changing the behaviour is a one-place edit. **Duplication** (the same meaning in more than one place) costs maintenance and tokens, and inflates a meaning's prominence on the ladder past its real rank. (The accidental inverse of a leading word, which repeats a token on purpose, never the meaning.)
-- The **environment** is a source of truth too (`package.json` scripts, config files, the directory layout, `--help` output), and a document that restates it is a **cache**: a copy of a lookup, earning its load only when the lookup is expensive. Cache what the agent cannot find by looking: the unwritten convention, the reason behind a choice, the gotcha no config confesses. Leave the one-file, one-command lookups to the environment, where they cannot go stale.
-- Check every line for **relevance**: does it still bear on what the document does? A line loses relevance by never bearing on the task (mere exposition, or a branch that should be disclosed) or by going stale as the behaviour or world it describes changes. Shorter documents are easier to keep relevant. Without a pruning discipline the default fate is **sediment**: stale layers that settle because adding feels safe and removing feels risky, until you must core down through them to find what is still live.
-- Hunt **no-ops** sentence by sentence: an instruction the model already obeys by default pays load to say nothing. The test (does it change behaviour versus the default?) is model-relative, not reader-relative: two people disagreeing about a no-op disagree about the default, and settle it by running the document, not by debate. When a sentence fails, delete the whole sentence rather than trim words from it. The test also grades leading words: a word too weak to beat the default (_be thorough_ when the agent is already thorough-ish) is a no-op, and the fix is a stronger word (_relentless_), not a different technique.
+_Branch-only reference stays inline and buries the main flow_ → **Progressive disclosure**: Move it out of the main file behind a **context pointer** to protect hierarchy and reduce step-attendance **variance**, not primarily to save tokens. Apply the **branching test**: inline what every branch needs; disclose what only some branches reach.
+
+_Reference sections read like skimmable glossaries_ → **Reference formatting**: Write **reference** as **declarative rules** for **invariants**, and as pattern (_symptom_ → **fix**: diagnostics) for audits or debugging so the agent matches failure states instead of skimming glossary definitions.
+
+_One entry bundles independent failure states_ → **Atomic entries**: Give each entry one failure state (or the opposite poles of one trade-off), with remedies that all target that same symptom so auditors match cleanly.
+
+_One concept is scattered across sections_ → **Co-location**: Group a concept's rules and caveats under one heading.
+
+_Overloaded terms (`review`, `build`, `audit`) cause **polysemy** across files_ → **Bounded context**: Isolate domain vocabulary per file and cross boundaries only via **context pointers**.
+
+_Valid rules collide on exceptions or pull in opposite directions_ → **Trade-offs**: Resolve internal contradictions via **single source of truth** or **bounded context** (surface contradictions with out-of-target docs to the human caller). Partition conditional exceptions into **mutually exclusive** cases with **bold trigger prefixes** (or **guard clauses**), and resolve continuous competing goals with **even-over** tie-breakers (_X even over Y_), keeping hard floors as **invariants**.
+
+_Attention thins even when every line is unique_ → **Sprawl**: Cut length, disclose branch-only material, or compress with **anchor words**.
+
+### Steps & Completion Criteria
+
+_Conditional requirements buried inside prose get glossed over_ → **Skim-invisible gate**: Promote load-bearing conditions out of prose into an explicit step, bold trigger prefix, or checkable **completion criterion**.
+
+_Agent exits early under the pull of visible post-completion steps_ → **Premature completion**: Replace vague bounds (_understanding reached_) with checkable, exhaustive yet minimal **completion criteria**. Real context boundaries (hand-off or subagent dispatch) hide later steps, while inline calls leave them visible; split steps or isolate across a context boundary only when a bound is irreducibly fuzzy.
+
+_Agent does superficial work instead of exhaustive legwork_ → **Demand & legwork**: Set an exhaustive yet minimal bar (_every modified model accounted for_ vs. _produce a change list_) to drive latent **legwork** across steps or flat reference (_every rule applied_).
+
+_Agent guesses through blockers to force completion_ → **Failure routing**: State the explicit boundary between autonomous recovery and halt-and-surface blockers (or mark hard dependencies **fail-fast**).
+
+### Anchor Words, Framing & Examples
+
+_Rules repeat long explanations or use weak qualifiers (`be thorough`)_ → **Anchor word**: Collapse into a compact pretrained concept (_tight_, _relentless_, _fail-fast_) repeated as an identical token across pointers, docs, and prompts.
+
+_Agent triggers the exact behavior a prohibition forbids_ → **Negation trap & positive framing**: Prohibitions activate the banned concept in context. Use **positive framing** to state the target behavior; reserve prohibitions for hard guardrails paired with the positive target.
+
+_Prose format rules stay fuzzy, or tutorial examples bloat context_ → **Concrete examples**: Use minimal `input → output` templates _only_ to lock non-obvious output shape or granularity. Skip pedagogical examples of rules the model already understands.
+
+### Pruning
+
+_Edits silently drop unwritten gotchas or leave stale rules behind_ → **Line inventory**: Inspect every line of an existing target document without skimming, classifying each rule or concept as _keep_, _collapse_, _disclose_, _sharpen_, or _delete_. Tag every modifying action as _high_ (mechanical/verifiable) or _low_ (judgment/possible unwritten gotcha) confidence, and route every _low_ item to Step 1 as an explicit decision.
+
+_Docs drift out of sync across files or sections_ → **Single source of truth**: Keep one authoritative home per meaning because **duplication** dilutes attention and creates maintenance drift (distinct from repeating an **anchor word** token).
+
+_Docs restate inspectable repo, CLI, or runtime facts_ → **Environment over cache**: Leave inspectable facts to the live environment and document only unwritten conventions, rationale, and hidden gotchas.
+
+_Exposition, stale rules, or default-matching lines accumulate_ → **Sediment & no-op test**: Cut **sediment** left behind when adding feels safer than deleting. Run the model-relative **no-op test** on every line: test whether deleting a sentence or strengthening a weak word changes behavior versus model default, and cut every line that fails.
+
+_Observed failures get deleted by a **no-op test**_ → **Empirical guardrails**: Observed failures override assumed defaults in the **no-op test**; preserve the guardrail instead of pruning it as a false no-op.
+
+_Observed failures get patched with blind prohibitions_ → **Root-cause fix**: Treat an observed failure as a structural signal—surface a root-cause fix as a decision rather than adding a blind prohibition.
