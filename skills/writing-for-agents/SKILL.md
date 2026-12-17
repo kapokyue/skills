@@ -22,7 +22,7 @@ Advance only after meeting a step's completion criterion.
 
 Requires `understand` (fail-fast) so its _design tree_ and fact-lookup rules govern discovery.
 
-Map the target document's _design tree_ around the **rubric** (e.g., **degrees of freedom**, **context load** vs. **cognitive load**, **bounded context**, **progressive disclosure**). Settle every open branch and revisit any _decisions_ via `understand`.
+Map the target document's _design tree_ around the **rubric** (e.g., **degrees of freedom**, **context load** vs. **cognitive load**, **bounded context**, **progressive disclosure**). Settle every open branch and reopen any _decisions_ via `understand`.
 
 > **Completion criterion:** Every branch on the _design tree_ is settled with the user, and all target-relevant inspectable environment facts are extracted. **Failure routing**: If a required environment or runtime fact cannot be inspected, halt and surface the gap to the user before proceeding.
 
