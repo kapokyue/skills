@@ -1,25 +1,23 @@
 ---
 name: understand
-description: Design-tree interview to settle open decisions. Invoke only when the user explicitly requests it or another skill requires it.
+description: Invoke only when the user explicitly requests this skill or another skill requires it; runs a design-tree interview to settle open decisions.
 ---
 
 Map the problem as a _design tree_: each decision branches into the downstream _decisions_ that hang off it. Interview **relentlessly** until every open branch resolves to a concrete choice and its downstream consequences.
 
 ## Interview Loop
 
-Repeat until zero open branches remain:
+Repeat until zero open branches remain. Whenever asking the user, _ask_ **one question at a time**, then wait.
 
-- **Inspectable facts**: Look up, measure, or test _facts_ yourself before asking the user anything.
-- **Uninspectable facts**: When a needed fact is private to the user or blocked from external verification, state any blocked check and ask **one question at a time** to supply the fact or approve an explicit working assumption, then wait.
-- **Decisions**: Put open _decisions_ to the user **one question at a time**, with concrete options and a marked recommendation, then wait.
-
-After every answer, probe weak spots, test assumptions with concrete scenarios, and reopen earlier _decisions_ whenever a new answer alters their downstream consequences.
+1. **Resolve the next open branch**:
+   - **Inspectable facts**: Look up, measure, or test facts yourself before _ask_ the user anything.
+   - **Uninspectable facts**: When a needed fact is private to the user or blocked from external verification, state any blocked check and _ask_ the user to supply the fact or approve an explicit working assumption.
+   - **Decisions**: Put open _decisions_ to the user with concrete options and a marked recommendation.
+2. **Probe and propagate**: After every answer, probe weak spots, test assumptions with concrete scenarios, and reopen earlier _decisions_ whenever a new answer alters their downstream consequences.
 
 ## Exit Gate
 
-When zero open branches remain, present a compact summary of the settled _design tree_, each branch's concrete choice and downstream consequences, and wait for user confirmation before exiting or handing back to a calling skill.
-
-> **Completion criterion:** Every branch of the _design tree_ is settled, summarized, and explicitly confirmed by the user. **Failure routing**: If the user revises a choice or surfaces an unresolved branch, reopen that branch and every downstream branch it affects, return to `## Interview Loop`, and re-confirm.
+> **Completion criterion**: Zero open branches remain, a compact summary of the settled _design tree_ (each branch's concrete choice and downstream consequences) has been presented, and the user has explicitly confirmed it before exiting or handing back to a calling skill. **Failure routing**: If the user revises a choice or surfaces an unresolved branch, reopen that branch and every downstream branch it affects, return to `## Interview Loop`, and re-confirm.
 
 ## Questioning Lenses
 
