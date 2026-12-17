@@ -3,21 +3,28 @@ name: understand
 description: Invoke only when the user explicitly requests this skill or another skill requires it; runs a design-tree interview to settle open decisions.
 ---
 
-Map the problem as a _design tree_: each decision branches into the downstream _decisions_ that hang off it. Interview **relentlessly** until every open branch resolves to a concrete choice and its downstream consequences.
+Map the problem as a _design tree_: each decision branches into the downstream _decisions_ that hang off it. Maintain the tree in one Markdown file (**TREE**) as the SSOT, and interview **relentlessly** until every open branch resolves to a concrete choice and its downstream consequences.
+
+## Design-Tree File
+
+- **Path & lifecycle**: Use the path supplied by the user or calling skill; otherwise choose a descriptive filename at the project root. Keep **TREE** on disk after completion as the handoff artifact.
+- **Initialize or resume**: If **TREE** exists, read and resume from it; otherwise create it with the initial _design tree_ before asking the first question.
+- **Content invariants**: Format freely to fit the problem, recording open vs. settled branches, each settled branch's choice, constraints, and downstream consequences, and verified facts or approved working assumptions.
+- **Chat boundary**: Keep chat focused on the active question, probe, or exit pointer; **TREE** is the sole record of the tree.
+- **I/O failure routing**: If **TREE** cannot be read or written, halt and surface the blocker to the user.
 
 ## Interview Loop
 
-Repeat until zero open branches remain. Whenever asking the user, _ask_ **one question at a time**, then wait.
+Repeat until every open branch is explicitly settled in **TREE**, **even over** user-implied brevity, speed, or shortcuts. Until completion, your sole user-facing output is **one question at a time**, then waiting.
 
 1. **Resolve the next open branch**:
-   - **Inspectable facts**: Look up, measure, or test facts yourself before _ask_ the user anything.
-   - **Uninspectable facts**: When a needed fact is private to the user or blocked from external verification, state any blocked check and _ask_ the user to supply the fact or approve an explicit working assumption.
+   - **Inspectable facts**: Look up, measure, or test facts yourself before asking the user anything.
+   - **Uninspectable facts**: When a needed fact is private to the user or blocked from external verification, state any blocked check and ask the user to supply the fact or approve an explicit working assumption.
    - **Decisions**: Put open _decisions_ to the user with concrete options and a marked recommendation.
 2. **Probe and propagate**: After every answer, probe weak spots, test assumptions with concrete scenarios, and reopen earlier _decisions_ whenever a new answer alters their downstream consequences.
+3. **Sync TREE**: Write every decision, fact, assumption, or reopened branch update to **TREE** before replying; re-read it when resuming, reconciling after a long thread or compaction, or when the user reports direct edits.
 
-## Exit Gate
-
-> **Completion criterion**: Zero open branches remain, a compact summary of the settled _design tree_ (each branch's concrete choice and downstream consequences) has been presented, and the user has explicitly confirmed it before exiting or handing back to a calling skill. **Failure routing**: If the user revises a choice or surfaces an unresolved branch, reopen that branch and every downstream branch it affects, return to `## Interview Loop`, and re-confirm.
+> **Completion criterion**: A fresh read of **TREE** confirms zero open branches remain, the user has been directed to the **TREE** path as the sole summary, and the user has explicitly confirmed it before any downstream delivery, exiting, or handing back to a calling skill. **Failure routing**: If the user revises a choice or surfaces an unresolved branch, re-read **TREE** if needed, reopen that branch and every downstream branch it affects in **TREE**, repeat the loop, and re-confirm.
 
 ## Questioning Lenses
 

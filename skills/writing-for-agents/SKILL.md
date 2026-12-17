@@ -66,7 +66,7 @@ _Unused docs burn tokens every turn, or humans forget what to invoke_ → **Cont
 
 ### Information Hierarchy
 
-_Steps and reference rules are interleaved in the same block_ → **Separation of concerns**: Separate ordered **steps** from on-demand **reference** inside the file so procedural flow stays scannable.
+_Steps and reference rules are interleaved in the same block_ → **Partitioning**: Separate ordered **steps** from on-demand **reference** inside the file so procedural flow stays scannable.
 
 _Branch-only reference stays inline and buries the main flow_ → **Progressive disclosure**: Move it out of the main file behind a **context pointer** to protect hierarchy and reduce step-attendance **variance**, not primarily to save tokens. Apply the **branching test**: inline what every branch needs; disclose what only some branches reach.
 
@@ -78,7 +78,7 @@ _One concept is scattered across sections_ → **Co-location**: Group a concept'
 
 _Overloaded terms (`review`, `build`, `audit`) cause **polysemy** across files_ → **Bounded context**: Isolate domain vocabulary per file and cross boundaries only via **context pointers**.
 
-_Valid rules collide on exceptions or pull in opposite directions_ → **Trade-offs**: Resolve internal contradictions via **single source of truth** or **bounded context** (surface contradictions with out-of-target docs to the human caller). Partition conditional exceptions into **mutually exclusive** cases with **bold trigger prefixes** (or **guard clauses**), and resolve continuous competing goals with **even-over** tie-breakers (_X even over Y_), keeping hard floors as **invariants**.
+_Valid rules collide on exceptions or pull in opposite directions_ → **Trade-offs**: Resolve internal contradictions via **SSOT** or **bounded context** (surface contradictions with out-of-target docs to the human caller). Partition conditional exceptions into **mutually exclusive** cases with **bold trigger prefixes** (or **guard clauses**), and resolve continuous competing goals with **even-over** tie-breakers (_X even over Y_), keeping hard floors as **invariants**.
 
 _Attention thins even when every line is unique_ → **Sprawl**: Cut length, disclose branch-only material, or compress with **anchor words**.
 
@@ -102,9 +102,9 @@ _Prose format rules stay fuzzy, or tutorial examples bloat context_ → **Concre
 
 ### Pruning
 
-_Edits silently drop unwritten gotchas or leave stale rules behind_ → **Line inventory**: Inspect every line of an existing target document without skimming, classifying each rule or concept as _keep_, _collapse_, _disclose_, _sharpen_, or _delete_. Tag every modifying action as _high_ (mechanical/verifiable) or _low_ (judgment/possible unwritten gotcha) confidence, and route every _low_ item to Step 1 as an explicit decision.
+_Edits silently drop unwritten gotchas or leave stale rules behind_ → **Line inventory**: Inspect every line of an existing target document without skimming, classifying each rule or concept as _keep_, _collapse_, _disclose_, _sharpen_, or _delete_. Tag every action as _high_ (mechanical/verifiable) or _low_ (judgment/possible unwritten gotcha) confidence, and route every _low_ item to Step 1 as an explicit decision.
 
-_Docs drift out of sync across files or sections_ → **Single source of truth**: Keep one authoritative home per meaning because **duplication** dilutes attention and creates maintenance drift (distinct from repeating an **anchor word** token).
+_Docs drift out of sync across files or sections_ → **SSOT**: Keep one authoritative home per meaning because **duplication** dilutes attention and creates maintenance drift (distinct from repeating an **anchor word** token).
 
 _Docs restate inspectable repo, CLI, or runtime facts_ → **Environment over cache**: Leave inspectable facts to the live environment and document only unwritten conventions, rationale, and hidden gotchas.
 
