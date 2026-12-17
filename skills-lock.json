@@ -14,6 +14,20 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "generate-fresh-ideas": {
+      "commit": "5bb409803f1bc417c1000c0557ebbc967593a94f",
+      "computedHash": "cc7c1dd8af7d62396f962358c5d6d54fd7e18e3cc51277b37e86e21f153f7808",
+      "skillPath": "Google/skills/generate-fresh-ideas/SKILL.md",
+      "source": "asgeirtj/system_prompts_leaks",
+      "sourceType": "github"
+    },
+    "get-more-perspectives": {
+      "commit": "5bb409803f1bc417c1000c0557ebbc967593a94f",
+      "computedHash": "c0bd5ac0f29854869c704065f163df0209e9fcf3750a7c72cf64f9dddab5fff5",
+      "skillPath": "Google/skills/get-more-perspectives/SKILL.md",
+      "source": "asgeirtj/system_prompts_leaks",
+      "sourceType": "github"
+    },
     "grill-me": {
       "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
       "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
