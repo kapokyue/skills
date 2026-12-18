@@ -5,7 +5,7 @@ description: Create, audit, or refactor agent instruction documents (skills, AGE
 
 Design for a repeatable _process_; pull structural **levers** to make that loop predictable.
 
-## Execution Workflow
+## Execution Loop
 
 Every audit, draft, and check uses the **rubric**: `## Levers`.
 
@@ -14,7 +14,7 @@ Every audit, draft, and check uses the **rubric**: `## Levers`.
 **Entry routing**:
 
 - **Create**: Start at Step 1.
-- **Existing target document (audit or refactor)**: Inspect the target document and any linked reference files first. Run a **line inventory**, diagnose every violation against the **rubric**, and run Step 3's **adversarial trigger check** on every existing **context pointer**. If the user only asked for an audit, stop and deliver the report; otherwise carry those findings into Step 1 to settle via `grill-me`.
+- **Existing target document (audit or refactor)**: Inspect the target document and any linked reference files first. Run a **line inventory**, diagnose every violation against the **rubric**. If the user only asked for an audit, stop and deliver the report; otherwise carry those findings into Step 1 to settle via `grill-me`.
 
 Advance only after meeting a step's completion criterion.
 
@@ -34,15 +34,13 @@ Draft the target document freely from the settled _design tree_. Match each sect
 
 ### Step 3: Cold-Reader Gate & Improve Loop
 
-Break author blindness and long-conversation drift by verifying the draft without chat history. Repeat until a pass produces zero unresolved failures.
+Break author blindness and long-conversation drift by verifying the draft without chat history.
 
-**Fresh auditor** _(fresh context, high reasoning)_: Run in a single pass without dispatching nested subagents; send _only_ the draft, its linked files, and the **rubric**. Flag every violation against the **rubric**, plus any contradiction with an out-of-target environment doc to surface to the human caller.
+**Fresh auditor** _(subagent, high reasoning)_: Run in a single pass with subagent; send _only_ the draft, its linked files, and the **rubric**. Flag every violation against the **rubric**, plus any contradiction with an out-of-target environment doc to surface to the human caller.
 
-**Adversarial trigger check** _(fresh context, low reasoning)_: Run on every new or changed pointer during refactors, or every existing pointer during standalone audits. Send _only_ the pointer/description (never the body) alongside real sibling pointers if available. Test 3 adversarial prompts: an implicit true positive (zero pointer keywords), a keyword-trap near-miss (shares keywords, should not fire), and a branch edge case (or sibling-boundary collision when real siblings exist).
+_No-subagent fallback_: Run the **rubric** audit directly as a lower-confidence proxy cold reader, ignoring chat history.
 
-**Reconcile & patch** _(main agent, high reasoning)_: Filter auditor flags against live environment facts and observed past failures so **empirical guardrails** are not deleted as false no-ops. Patch every confirmed failure using the **rubric**.
-
-_No-subagent fallback_: Run the **rubric** audit directly as a cold reader, ignoring chat history except during reconciliation. Treat any in-context **adversarial trigger check** as a lower-confidence proxy because the body is already in context, and flag critical pointers for verification in a fresh session.
+**Reconcile & patch** _(main agent)_: Filter auditor flags against live environment facts and observed past failures so **empirical guardrails** are not deleted as false no-ops. Patch every confirmed failure using the **rubric**.
 
 > **Completion criterion**: A full verification pass produces zero unresolved **rubric** or trigger failures, and a concise summary is delivered listing key structural changes and, for edits, what was kept, collapsed, disclosed, sharpened, or deleted. **Failure routing**: Patch local wording, hierarchy, internal contradiction, trade-off, trigger, and pruning failures autonomously; surface contradictions with out-of-target environment docs to the human caller. If a failure repeats across passes, exposes an unsettled design decision, or stems from an observed past failure that requires a structural fix, halt and route back to Step 1.
 
@@ -74,7 +72,7 @@ _Reference sections read like skimmable glossaries_ → **Reference formatting**
 
 _One entry bundles independent failure states_ → **Atomic entries**: Give each entry one failure state (or the opposite poles of one trade-off), with remedies that all target that same symptom so auditors match cleanly.
 
-_One concept is scattered across sections_ → **Co-location**: Group a concept's rules and caveats under one heading.
+_One concept is scattered across sections_ → **Colocating test**: Group a concept's rules and caveats under one heading.
 
 _Overloaded terms (`review`, `build`, `audit`) cause **polysemy** across files_ → **Bounded context**: Isolate domain vocabulary per file and cross boundaries only via **context pointers**.
 
