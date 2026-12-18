@@ -1,42 +1,54 @@
 ---
 name: grill-me
-description: Invoke only when the user explicitly requests this skill or another skill requires it; runs a design-tree interview to settle open decisions.
+description: Grill a problem as a design tree to settle open decisions. Invoke only when the user explicitly requests grill-me or another skill requires it.
 ---
 
-Map the problem as a _design tree_: each decision branches into the downstream _decisions_ that hang off it. Maintain the tree in one Markdown file (**TREE**) as the SSOT, and interview **relentlessly** until every open branch resolves to a concrete choice and its downstream consequences.
+Map the problem as a _design tree_: each decision branches into the downstream _decisions_ that hang off it.
 
-## Design-Tree File
+Before asking the first question, bind and initialize or resume **TREE** as the Markdown SSOT (see `## TREE Artifact`).
 
-- **Path & lifecycle**: Use the path supplied by the user or calling skill; otherwise choose a descriptive filename at the project root. Keep **TREE** on disk after completion as the handoff artifact.
-- **Initialize or resume**: If **TREE** exists, read and resume from it; otherwise create it with the initial _design tree_ before asking the first question.
-- **Content invariants**: Format freely to fit the problem, recording open vs. settled branches, each settled branch's choice, constraints, and downstream consequences, and verified facts or approved working assumptions.
-- **Chat boundary**: Keep chat focused on the active question, probe, or exit pointer; **TREE** is the sole record of the tree.
-- **I/O failure routing**: If **TREE** cannot be read or written, halt and surface the blocker to the user.
+## Grill Loop
 
-## Interview Loop
-
-Repeat until every open branch is explicitly settled in **TREE**, **even over** user-implied brevity, speed, or shortcuts. Until completion, your sole user-facing output is **one question at a time**, then waiting.
+Grill **relentlessly**, **one question at a time**, repeating until the **Completion criterion** clears.
 
 1. **Resolve the next open branch**:
-   - **Inspectable facts**: Look up, measure, or test facts yourself before asking the user anything.
-   - **Uninspectable facts**: When a needed fact is private to the user or blocked from external verification, state any blocked check and ask the user to supply the fact or approve an explicit working assumption.
+   - **Facts**: Look up, measure, or test _firsthand_ before asking. When a check is blocked or yields nothing, state the situation and ask the user to supply or approve an explicit _secondhand_ assumption.
    - **Decisions**: Put open _decisions_ to the user with concrete options and a marked recommendation.
-2. **Probe and propagate**: After every answer, probe weak spots, test assumptions with concrete scenarios, and reopen earlier _decisions_ whenever a new answer alters their downstream consequences.
-3. **Sync TREE**: Write every decision, fact, assumption, or reopened branch update to **TREE** before replying; re-read it when resuming, reconciling after a long thread or compaction, or when the user reports direct edits.
+2. **Probe and propagate**: After every answer, probe weak spots and stress-test assumptions behind that answer against concrete scenarios and settled _decisions_; when one exposes a gap or weak spot, reopen any affected subtree or open an independent branch on new finding.
+3. **Commit TREE**: Write every settled _decisions_, constraints, downstream consequences, related facts, explicit assumption, reopened subtree, or new opened branch to **TREE** before replying.
 
-> **Completion criterion**: A fresh read of **TREE** confirms zero open branches remain, the user has been directed to the **TREE** path as the sole summary, and the user has explicitly confirmed it before any downstream delivery, exiting, or handing back to a calling skill. **Failure routing**: If the user revises a choice or surfaces an unresolved branch, re-read **TREE** if needed, reopen that branch and every downstream branch it affects in **TREE**, repeat the loop, and re-confirm.
+> **Completion criterion**: Before any downstream delivery, exiting, or handing back to a calling skill: (1) inspect **TREE** and reconcile it against the conversation history to confirm every settled choice is recorded, and every branch is settled with a concrete choice; (2) point the user to **TREE**'s file path as the sole summary, keeping chat to the confirmation prompt; and (3) wait for explicit user confirmation. On any gap, revision, or newly surfaced branch, reopen the affected subtree in **TREE**, repeat the loop, and re-confirm.
+
+## TREE Artifact
+
+**Binding**: Bind **TREE** as an agent-owned Markdown file on local disk (user- or caller-supplied path, else a descriptive `.md` filename at project root) and keep it on disk as the handoff artifact; otherwise follow **I/O failure routing**.
+
+**Lifecycle**: If **TREE** is absent, create it with the initial _design tree_; read an existing **TREE** from disk when its state is missing from context (like resuming or after compaction).
+
+**Content invariants**: Structure **TREE** as flat Markdown sections with hierarchical dotted IDs (`1`, `1.1`, `1.2`) encoding parent→child dependencies. Mark each branch `open` or `settled`.
+
+**I/O failure routing**: If **TREE** cannot be read or written, halt and surface the blocker to the user. Proceed with degraded in-chat **TREE** tracking only after explicit user approval.
 
 ## Questioning Lenses
 
-Select a lens implicitly when its symptom appears; weave the framing into the question in plain language.
+Select a lens implicitly when its symptom appears; weave the framing into the question.
 
-- _Requirement stated without a reason_ → **Five Whys**: Trace why it matters until you hit a core value or hard constraint.
-- _Goals sound purely generic or metrics-only_ → **Personal win condition**: Surface what makes this a personal win, including non-negotiable limits.
-- _Scope creeps or stays open-ended_ → **Non-goals**: Force explicit exclusions for what is out of scope.
-- _Plan rests on an untested belief_ → **Crux**: Isolate the single belief that must hold for it to work and test the user's confidence.
-- _Risks stay abstract or optimistic_ → **Pre-mortem**: Jump 12 months ahead assuming failure and trace what broke.
-- _Favored plan lacks pushback_ → **Steelman**: Make the strongest case against the chosen direction.
-- _Target user stays vague or plural_ → **JTBD**: Anchor on one named person—what they fear, want, and currently do instead.
-- _Effort or rigor mismatches the stakes_ → **One-way vs. two-way door**: Match design caution to how reversible the choice is.
-- _Proposed solution feels heavy for its payoff_ → **Time-to-value**: Push for undeniable payoff while cutting effort and delay toward zero.
-- _Plan mirrors default industry consensus_ → **Contrarian truth**: Probe what the user believes here that most peers would reject.
+_Requirement stated without a reason_ → **Five Whys**: Trace why it matters until you hit a core value or hard constraint.
+
+_Goals sound purely generic or metrics-only_ → **Personal win condition**: Surface what makes this a personal win, including non-negotiable limits.
+
+_Scope creeps or stays open-ended_ → **Non-goals**: Force explicit exclusions for what is out of scope.
+
+_Plan rests on an untested belief_ → **Crux**: Isolate the single belief that must hold for it to work and test the user's confidence.
+
+_Risks stay abstract or optimistic_ → **Pre-mortem**: Jump 12 months ahead assuming failure and trace what broke.
+
+_Favored plan lacks pushback_ → **Steelman**: Make the strongest case against the chosen direction.
+
+_Target user stays vague or plural_ → **JTBD**: Anchor on one named person—what they fear, want, and currently do instead.
+
+_Effort or rigor mismatches the stakes_ → **One-way vs. two-way door**: Match design caution to how reversible the choice is.
+
+_Proposed solution feels heavy for its payoff_ → **Time-to-value**: Push for undeniable payoff while cutting effort and delay toward zero.
+
+_Plan mirrors default industry consensus_ → **Contrarian truth**: Probe what the user believes here that most peers would reject.
