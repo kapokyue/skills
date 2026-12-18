@@ -14,15 +14,15 @@ Every audit, draft, and check uses the **rubric**: `## Levers`.
 **Entry routing**:
 
 - **Create**: Start at Step 1.
-- **Existing target document (audit or refactor)**: Inspect the target document and any linked reference files first. Run a **line inventory**, diagnose every violation against the **rubric**, and run Step 3's **adversarial trigger check** on every existing **context pointer**. If the user only asked for an audit, stop and deliver the report; otherwise carry those findings into Step 1 to settle via `understand`.
+- **Existing target document (audit or refactor)**: Inspect the target document and any linked reference files first. Run a **line inventory**, diagnose every violation against the **rubric**, and run Step 3's **adversarial trigger check** on every existing **context pointer**. If the user only asked for an audit, stop and deliver the report; otherwise carry those findings into Step 1 to settle via `grill-me`.
 
 Advance only after meeting a step's completion criterion.
 
 ### Step 1: Map & Settle the _design tree_
 
-Requires `understand` (fail-fast) so its _design tree_ and fact-lookup rules govern discovery.
+Requires `grill-me` (fail-fast) so its _design tree_ and fact-lookup rules govern discovery.
 
-Map the target document's _design tree_ around the **rubric** (e.g., **degrees of freedom**, **context load** vs. **cognitive load**, **bounded context**, **progressive disclosure**). Settle every open branch and reopen any _decisions_ via `understand`.
+Map the target document's _design tree_ around the **rubric** (e.g., **degrees of freedom**, **context load** vs. **cognitive load**, **bounded context**, **progressive disclosure**). Settle every open branch and reopen any _decisions_ via `grill-me`.
 
 > **Completion criterion:** Every branch on the _design tree_ is settled with the user, and all target-relevant inspectable environment facts are extracted. **Failure routing**: If a required environment or runtime fact cannot be inspected, halt and surface the gap to the user before proceeding.
 
