@@ -4,17 +4,15 @@ description: Implement the discussed deliverable with validation.
 disable-model-invocation: true
 ---
 
-**Lock validation criteria:** Invoke skill `understand` to build a _design tree_ for concrete, checkable validation criteria for the deliverable. Wait for explicit user sign-off before implementing the deliverable.
+Requires `grill-me` (fail-fast). After _TREE_ for the enquiry is settled, append a branch covering checkable validation criteria for the deliverable, then resume the **Grill Loop**. The possible criteria are _facts_ you need to find, so they remain grounded in what the tools are actually useful for.
 
-**Build a tight feedback loop:** Build or experiment with commands, helper scripts, or debug harnesses starting while building the _design tree_, so the criteria are grounded in what the tools can actually verify.
+Implement and iterate until every agreed criterion passes with observed evidence.
 
-**Implement and verify:** Iterate until every agreed criterion passes with observed evidence.
+## Validation Criteria
 
-## Validation methods
-
-Combine from these—or propose your own—to fit the deliverable:
+Combine freely from these, or propose your own, to fit the deliverable:
 
 - [TDD](tdd.md) — when behaviour can be specified as automated tests.
+- Build helper scripts to automate validation steps.
 - Open the browser or application and guide the user to verify the UI.
-- Screenshot comparison.
-- Peer review with the user.
+- Screenshot comparison with expected results.
