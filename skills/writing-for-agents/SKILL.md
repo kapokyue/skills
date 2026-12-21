@@ -88,7 +88,7 @@ _Agent exits early under the pull of visible post-completion steps_ → **Premat
 
 _Agent does superficial work instead of exhaustive legwork_ → **Demand & legwork**: Set an exhaustive yet minimal bar (_every modified model accounted for_ vs. _produce a change list_) to drive latent **legwork** across steps or flat reference (_every rule applied_).
 
-_Agent guesses through blockers to force completion_ → **Failure routing**: State the explicit boundary between autonomous recovery and halt-and-surface blockers (or mark hard dependencies **fail-fast**).
+_Agent guesses through blockers to force completion_ → **Failure routing**: State the halt-and-surface boundary (or mark hard dependencies _fail-fast_) wherever default behavior would recover when you want a halt, or halt when you want recovery. Skip routing for routine retries already gated by **completion criteria**.
 
 ### Anchor Words, Framing & Examples
 
@@ -100,7 +100,7 @@ _Prose format rules stay fuzzy, or tutorial examples bloat context_ → **Concre
 
 ### Pruning
 
-_Edits silently drop unwritten gotchas or leave stale rules behind_ → **Line inventory**: Inspect every line of an existing target document without skimming, classifying each rule or concept as _keep_, _collapse_, _disclose_, _sharpen_, or _delete_. Tag every action as _high_ (mechanical/verifiable) or _low_ (judgment/possible unwritten gotcha) confidence, and route every _low_ item to Step 1 as an explicit decision.
+_Edits silently drop unwritten gotchas or leave stale rules behind_ → **Line inventory**: Inspect every line of an existing target document without skimming, classifying each rule or concept as _keep_, _delete_, _collapse_, _split_, _move_, _sharpen_. Tag every action as _high_ (mechanical/verifiable) or _low_ (judgment/possible unwritten gotcha) confidence, and route every _low_ item to Step 1 as an explicit decision.
 
 _Docs drift out of sync across files or sections_ → **SSOT**: Keep one authoritative home per meaning because **duplication** dilutes attention and creates maintenance drift (distinct from repeating an **anchor word** token).
 
