@@ -5,7 +5,7 @@ description: Grill a problem as a design tree to settle open decisions. Invoke o
 
 Map the problem as a _design tree_: each decision branches into the downstream _decisions_ that hang off it.
 
-Before asking the first question, bind and initialize or resume **TREE** as the Markdown SSOT (see `## TREE Artifact`).
+Before asking the first question, bind and initialize or resume _TREE_ as the Markdown SSOT (see `## TREE Artifact`).
 
 ## Grill Loop
 
@@ -15,19 +15,19 @@ Grill **relentlessly**, **one question at a time**, repeating until the **Comple
    - **Facts**: Look up, measure, or test _firsthand_ before asking. When a check is blocked or yields nothing, state the situation and ask the user to supply or approve an explicit _secondhand_ assumption.
    - **Decisions**: Put open _decisions_ to the user with concrete options and a marked recommendation.
 2. **Probe and propagate**: After every answer, probe weak spots and contradictions with settled _decisions_, and stress-test assumptions behind that answer against concrete scenarios; when one exposes a gap, reopen the affected subtrees or open independent branches for new findings.
-3. **Commit TREE**: Write every (1) settled _decisions_ and its notable colocating information (like brief chronology, rationale, critical references, pruned branches summary) in compact form, (2) reopened subtrees, or (3) new opened branches to **TREE** before replying.
+3. **Commit TREE**: Write every (1) settled _decisions_ and its notable colocating information (like brief chronology, rationale, critical references, pruned branches summary) in compact form, (2) reopened subtrees, or (3) new opened branches to _TREE_ before replying.
 
-> **Completion criterion**: Before any downstream delivery, exiting, or handing back to a calling skill: (1) inspect **TREE** and reconcile it against the conversation history to confirm every settled choice is recorded, and every branch is settled with a concrete choice; (2) point the user to **TREE**'s file path as the sole summary, keeping chat to the confirmation prompt; and (3) wait for explicit user confirmation. On any gap, revision, or newly surfaced branch, reopen the affected subtree in **TREE**, repeat the loop, and re-confirm.
+> **Completion criterion**: Before any downstream delivery, exiting, or handing back to a calling skill: (1) inspect _TREE_ and reconcile it against the conversation history to confirm every settled choice is recorded, and every branch is settled with a concrete choice; (2) point the user to _TREE_'s file path as the sole summary, keeping chat to the confirmation prompt; and (3) wait for explicit user confirmation. On any gap, revision, or newly surfaced branch, reopen the affected subtree in _TREE_, repeat the loop, and re-confirm.
 
 ## TREE Artifact
 
-**Binding**: Bind **TREE** as an agent-owned Markdown file on local disk (user- or caller-supplied path, else a descriptive `.md` filename at project root) and keep it on disk as the handoff artifact; otherwise follow **I/O failure routing**.
+**Binding**: Bind _TREE_ as an agent-owned Markdown file on local disk (user- or caller-supplied path, else a descriptive `.md` filename at project root) and keep it on disk as the handoff artifact; otherwise follow **I/O failure routing**.
 
-**Lifecycle**: If **TREE** is absent, create it with the initial _design tree_; read an existing **TREE** from disk when its state is missing from context (like resuming or after compaction).
+**Lifecycle**: If _TREE_ is absent, create it with the initial _design tree_; read an existing _TREE_ from disk when its state is missing from context (like resuming or after compaction).
 
-**Content invariants**: Structure **TREE** as flat Markdown sections with hierarchical dotted IDs (`1`, `1.1`, `1.2`) encoding parent→child dependencies. Mark each branch `open` or `settled`.
+**Content invariants**: Structure _TREE_ as flat Markdown sections with hierarchical dotted IDs (`1`, `1.1`, `1.2`) encoding parent→child dependencies. Mark each branch `open` or `settled`.
 
-**I/O failure routing**: If **TREE** cannot be read or written, halt and surface the blocker to the user. Proceed with degraded in-chat **TREE** tracking only after explicit user approval.
+**I/O failure routing**: If _TREE_ cannot be read or written, halt and surface the blocker to the user. Proceed with degraded in-chat _TREE_ tracking only after explicit user approval.
 
 ## Questioning Lenses
 
