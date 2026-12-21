@@ -12,8 +12,8 @@ Before asking the first question, bind and initialize or resume _TREE_ as the Ma
 Grill **relentlessly**, **one question at a time**, repeating until the **Completion criterion** clears.
 
 1. **Resolve the next open branch**:
-   - **Facts**: Look up, measure, or test _firsthand_ before asking. When a check is blocked or yields nothing, state the situation and ask the user to supply or approve an explicit _secondhand_ assumption.
-   - **Decisions**: Put open _decisions_ to the user with concrete options and a marked recommendation.
+   - _facts_: Look up, measure, or test _firsthand_ before asking. When a check is blocked or yields nothing, state the situation and ask the user to supply or approve an explicit _secondhand_ assumption.
+   - _decisions_: Put open _decisions_ to the user with concrete options and a marked recommendation.
 2. **Probe and propagate**: After every answer, probe weak spots and contradictions with settled _decisions_, and stress-test assumptions behind that answer against concrete scenarios; when one exposes a gap, reopen the affected subtrees or open independent branches for new findings.
 3. **Commit TREE**: Write every (1) settled _decisions_ and its notable colocating information (like brief chronology, rationale, critical references, pruned branches summary) in compact form, (2) reopened subtrees, or (3) new opened branches to _TREE_ before replying.
 
