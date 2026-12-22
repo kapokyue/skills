@@ -1,10 +1,13 @@
 ---
 name: impl
-description: Implement the discussed deliverable with validation.
-disable-model-invocation: true
+description: Invoke after the design tree from `grill-me` is settled. Implement the discussed coding deliverable.
 ---
 
-Requires `grill-me` (fail-fast). After _TREE_ for the enquiry is settled, append a branch covering checkable validation criteria for the deliverable, then resume the **Grill Loop**. The possible criteria are _facts_ you need to find, so they remain grounded in what the tools are actually useful for.
+## Step 1: Criteria Grill Loop
+
+Requires `grill-me` (fail-fast). After _design tree_ for the enquiry is settled, append a branch covering checkable validation criteria for the deliverable, then resume the **Grill Loop**. Treat the viability of candidate criteria (see `## Validation Criteria`) as _facts_ — verify what available tools can actually run _firsthand_ before proposing options to the user.
+
+## Step 2: Implementation Loop
 
 Implement and iterate until every agreed criterion passes with observed evidence.
 
