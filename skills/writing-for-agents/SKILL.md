@@ -94,7 +94,7 @@ _Agent guesses through blockers to force completion_ → **Failure routing**: St
 
 _Rules repeat long explanations or use weak qualifiers (`be thorough`)_ → **Anchor word**: Collapse into a compact pretrained concept (_tight_, _relentless_, _fail-fast_) repeated as an identical token across pointers, docs, and prompts.
 
-_Agent triggers the exact behavior a prohibition forbids_ → **Negation trap & positive framing**: Prohibitions activate the banned concept in context. Use **positive framing** to state the target behavior; reserve prohibitions for hard guardrails paired with the positive target.
+_Agent triggers the exact behavior a prohibition forbids_ → **Action & payoff**: Bare prohibitions lose attention against strong defaults and leave no replacement path. Name the preferred action and the concrete payoff for choosing it; if the forbidden default's cost isn't obvious, name it too. For hard guardrails, pair the preferred action with an explicit prohibition.
 
 _Prose format rules stay fuzzy, or tutorial examples bloat context_ → **Concrete examples**: Use minimal `input → output` templates _only_ to lock non-obvious output shape or granularity. Skip pedagogical examples of rules the model already understands.
 
