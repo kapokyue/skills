@@ -17,7 +17,7 @@ Grill **relentlessly**, **one question at a time**, repeating until the **Comple
 2. **Probe and propagate**: After every answer, probe weak spots and contradictions with settled _decisions_, and stress-test assumptions behind that answer against concrete scenarios; when one exposes a gap, reopen the affected subtrees or open independent branches for new findings.
 3. **Commit TREE**: Write every (1) settled _decisions_ and its notable colocating information (like brief chronology, rationale, critical references, pruned branches summary) in compact form, (2) reopened subtrees, or (3) new opened branches to _TREE_ before replying.
 
-> **Completion criterion**: Before any downstream delivery, exiting, or handing back to a calling skill: (1) inspect _TREE_ and reconcile it against the conversation history to confirm every settled choice is recorded, and every branch is settled with a concrete choice; (2) point the user to _TREE_'s file path as the sole summary, keeping chat to the confirmation prompt; and (3) wait for explicit user confirmation. On any gap, revision, or newly surfaced branch, reopen the affected subtree in _TREE_, repeat the loop, and re-confirm.
+> **Completion criterion**: Before exiting or handing back to a calling skill: (1) inspect _TREE_ and reconcile the design branches against the conversation history to confirm every settled choice is recorded and every branch is settled with a concrete choice; (2) point the user to _TREE_'s file path as the sole summary, keeping chat to the confirmation prompt; and (3) wait for explicit user confirmation of the design. Confirmation settles the design regardless of verification status. On any design gap, revision, or newly surfaced branch, reopen the affected subtree in _TREE_, repeat the loop, and re-confirm.
 
 ## TREE Artifact
 
@@ -25,7 +25,13 @@ Grill **relentlessly**, **one question at a time**, repeating until the **Comple
 
 **Lifecycle**: If _TREE_ is absent, create it with the initial _design tree_; read an existing _TREE_ from disk when its state is missing from context (like resuming or after compaction).
 
-**Content invariants**: Structure _TREE_ as flat Markdown sections with hierarchical dotted IDs (`1`, `1.1`, `1.2`) encoding parent→child dependencies. Mark each branch `open` or `settled`.
+**Design branches**: Use flat Markdown sections with hierarchical dotted IDs (`1`, `1.1`, `1.2`) encoding parent→child dependencies. Mark each branch `open` or `settled`.
+
+**Completion gates**: Before design confirmation, record each applicable gate once under the design branch it verifies, or use its own branch for a deliverable-wide gate. Reference the rule that defines it or record the user-agreed pass condition. A gate established by an applicable rule is a `settled` decision; use the **Grill Loop** for open decisions about what must pass.
+
+**Verification**: Track verification alongside the decision. Start at `pending` unless there is current passing evidence. Record passing evidence or blockers; if evidence becomes stale, return verification to `pending` and leave unchanged design decisions settled. Return to the **Grill Loop** if verification exposes an unsettled design decision.
+
+**Delivery gate**: Before claiming the deliverable is complete, reread the completion gates in _TREE_. Claim completion only when every applicable gate has current passing evidence; otherwise report what's outstanding.
 
 **I/O failure routing**: If _TREE_ cannot be read or written, halt and surface the blocker to the user. Proceed with degraded in-chat _TREE_ tracking only after explicit user approval.
 
