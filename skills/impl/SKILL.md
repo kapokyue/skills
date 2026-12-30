@@ -1,6 +1,6 @@
 ---
 name: impl
-description: Implement a coding deliverable on direct /impl invocation or after the user confirms its grill-me design and has requested implementation.
+description: Implement a coding deliverable on direct /impl invocation, on a handoff for a requested implementation, or after the user confirms its grill-me design and requests implementation.
 ---
 
 ## Step 1: Agree on validation
