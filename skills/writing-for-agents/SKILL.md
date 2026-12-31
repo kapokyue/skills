@@ -11,38 +11,57 @@ Every audit, draft, and check uses the **rubric**: `## Levers`.
 
 **When targeting a skill or its disclosed reference files:** Read [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) before auditing or starting Step 1.
 
-**Entry routing**:
+Advance only after clearing a step's `GATE`:
 
-- **Create**: Start at Step 1.
-- **Existing target document (audit or refactor)**: Inspect the target document and any linked reference files first. Run a **line inventory**, diagnose every violation against the **rubric**. If the user only asked for an audit, stop and deliver the report; otherwise carry those findings into Step 1 to settle via `grill-me`.
+```pseudocode
+ENTRY:
+  IF Create -> GOTO STEP 1
+  IF Existing target (audit or refactor):
+    - Inspect target document and any linked reference files
+    - Run line inventory; diagnose every violation against rubric
+    IF audit only -> STOP & deliver report
+    ELSE -> carry findings into STEP 1
 
-Advance only after meeting a step's completion criterion.
+STEP 1: MAP_AND_SETTLE (requires grill-me, fail-fast)
+  WHY: Unsettled branches and guessed env facts turn drafting into rework.
+  DO:  Map target's design tree around rubric (degrees of freedom, context load
+       vs. cognitive load, bounded context, progressive disclosure); settle
+       every open branch and reopen decisions via grill-me.
+  GATE: All design-tree branches settled with user AND all target-relevant
+        inspectable env facts extracted.
+  ON_FAIL(required env/runtime fact uninspectable): HALT -> surface gap to user.
 
-### Step 1: Map & Settle the _design tree_
+STEP 2: ARCHITECT_AND_DRAFT
+  DO:  Draft target freely from settled design tree; match each section to its
+       degrees of freedom and apply rubric directly.
+  GATE: Full draft with zero unfinished placeholders, checkable criteria on
+        every constrained procedural step, all applicable rubric rules
+        satisfied, AND (for edits) 100% of non-deleted line inventory accounted
+        for.
+  ON_FAIL(missing or contradictory requirement): HALT -> GOTO STEP 1.
 
-Requires `grill-me` (fail-fast) so its _design tree_ and fact-lookup rules govern discovery.
+STEP 3: COLD_READER_LOOP
+  WHY: Author blindness and long-conversation drift hide defects until verified
+       without chat history.
+  DO:  Run Fresh auditor (or No-subagent fallback if subagents are unavailable),
+       then Reconcile findings.
+  ON_FAIL (evaluated in order):
+    1. IF out-of-target env doc contradiction -> surface to human caller.
+    2. IF repeating failure across passes, unsettled decision, or observed past
+       failure needing a structural fix -> HALT -> GOTO STEP 1.
+    3. ELSE (first-occurrence local wording, hierarchy, internal contradiction,
+       trade-off, trigger, or pruning failure) -> patch autonomously using
+       rubric -> GOTO STEP 3.
+  GATE: Full verification pass yields 0 unresolved rubric or trigger failures,
+        AND concise summary delivered (key structural changes; for edits: kept,
+        collapsed, disclosed, sharpened, deleted).
+```
 
-Map the target document's _design tree_ around the **rubric** (e.g., **degrees of freedom**, **context load** vs. **cognitive load**, **bounded context**, **progressive disclosure**). Settle every open branch and reopen any _decisions_ via `grill-me`.
+### Step 3 Mechanics
 
-> **Completion criterion:** Every branch on the _design tree_ is settled with the user, and all target-relevant inspectable environment facts are extracted. **Failure routing**: If a required environment or runtime fact cannot be inspected, halt and surface the gap to the user before proceeding.
-
-### Step 2: Architect Hierarchy & Draft
-
-Draft the target document freely from the settled _design tree_. Match each section to its **degrees of freedom** and apply the **rubric** directly.
-
-> **Completion criterion:** Full draft written with zero placeholders, every constrained procedural step ending on a checkable criterion, every applicable **rubric** rule matching each section's **degrees of freedom** satisfied, and for edits, 100% of non-deleted lines from the **line inventory** accounted for. **Failure routing**: If drafting exposes a missing or contradictory requirement, halt and route back to Step 1 to settle the branch.
-
-### Step 3: Cold-Reader Gate & Improve Loop
-
-Break author blindness and long-conversation drift by verifying the draft without chat history.
-
-**Fresh auditor** _(subagent, high reasoning)_: Run in a single pass with subagent; send _only_ the draft, its linked files, and the **rubric**. Flag every violation against the **rubric**, plus any contradiction with an out-of-target environment doc to surface to the human caller.
-
-_No-subagent fallback_: Run the **rubric** audit directly as a lower-confidence proxy cold reader, ignoring chat history.
-
-**Reconcile & patch** _(main agent)_: Filter auditor flags against live environment facts and observed past failures so **empirical guardrails** are not deleted as false no-ops. Patch every confirmed failure using the **rubric**.
-
-> **Completion criterion**: A full verification pass produces zero unresolved **rubric** or trigger failures, and a concise summary is delivered listing key structural changes and, for edits, what was kept, collapsed, disclosed, sharpened, or deleted. **Failure routing**: Patch local wording, hierarchy, internal contradiction, trade-off, trigger, and pruning failures autonomously; surface contradictions with out-of-target environment docs to the human caller. If a failure repeats across passes, exposes an unsettled design decision, or stems from an observed past failure that requires a structural fix, halt and route back to Step 1.
+- **Fresh auditor** _(subagent, high reasoning)_: Run in a single pass with a subagent; send _only_ the draft, its linked files, the **rubric**, and (for skills) [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md). Flag every **rubric** or trigger violation.
+- **No-subagent fallback**: Run the **rubric** audit directly as a lower-confidence proxy cold reader, ignoring chat history.
+- **Reconcile** _(main agent)_: Filter auditor flags against live environment facts and observed past failures so **empirical guardrails** are not deleted as false no-ops, and check for contradictions with out-of-target environment docs before routing via `ON_FAIL`.
 
 ---
 
@@ -54,7 +73,7 @@ Calibrate prescriptiveness per section to decide which levers to pull.
 
 _Agent breaks when reality deviates, or scripts bloat context_ → **Over-specified freedom**: Use intent, **anchor words**, and principles for judgment and drafting (high freedom), or minimal shape-locking examples for consistent reports (medium freedom).
 
-_Fragile gates, ordering constraints, or irreversible actions misfire_ → **Under-specified freedom**: Lock down with strict steps, exhaustive **completion criteria**, **failure routing**, and hard guardrails (low freedom).
+_Fragile gates, ordering constraints, or irreversible actions misfire_ → **Under-specified freedom**: Lock down with strict steps (or **control-flow notation**), exhaustive **completion criteria**, **failure routing**, **causal why**, and hard guardrails (low freedom).
 
 ### Context Pointers & The Two Loads
 
@@ -64,7 +83,7 @@ _Unused docs burn tokens every turn, or humans forget what to invoke_ → **Cont
 
 ### Information Hierarchy
 
-_Steps and reference rules are interleaved in the same block_ → **Partitioning**: Separate ordered **steps** from on-demand **reference** inside the file so procedural flow stays scannable.
+_Steps and reference rules are interleaved, or step details bury transitions_ → **Partitioning**: Separate the control plane (ordered **steps** or a compact flow overview) from the data plane (step mechanics and on-demand **reference**) using exact matching **anchor words** and strict **SSOT** so flow stays scannable; skip a separate overview layer when steps are already short.
 
 _Branch-only reference stays inline and buries the main flow_ → **Progressive disclosure**: Move it out of the main file behind a **context pointer** to protect hierarchy and reduce step-attendance **variance**, not primarily to save tokens. Apply the **branching test**: inline what every branch needs; disclose what only some branches reach.
 
@@ -90,17 +109,21 @@ _Agent does superficial work instead of exhaustive legwork_ → **Demand & legwo
 
 _Agent guesses through blockers to force completion_ → **Failure routing**: State the halt-and-surface boundary (or mark hard dependencies _fail-fast_) wherever default behavior would recover when you want a halt, or halt when you want recovery. Skip routing for routine retries already gated by **completion criteria**.
 
+_Multi-step branches, retries, or back-edges stay hard to track in prose_ → **Control-flow notation**: Express non-trivial low-freedom flow in a pretrained stylized notation matching the topology—compact pseudocode or labeled fields (`GATE` / `ON_FAIL`) for linear-plus-retry loops, decision tables for multi-branch routing, Mermaid for cyclic multi-state graphs, or executable scripts for deterministic mechanics. Never invent a custom DSL or echo the same gates in prose (**SSOT**).
+
 ### Anchor Words, Framing & Examples
 
 _Rules repeat long explanations or use weak qualifiers (`be thorough`)_ → **Anchor word**: Collapse into a compact pretrained concept (_tight_, _relentless_, _fail-fast_) repeated as an identical token across pointers, docs, and prompts.
 
 _Agent triggers the exact behavior a prohibition forbids_ → **Action & payoff**: Bare prohibitions lose attention against strong defaults and leave no replacement path. Name the preferred action and the concrete payoff for choosing it; if the forbidden default's cost isn't obvious, name it too. For hard guardrails, pair the preferred action with an explicit prohibition.
 
+_Bare rules decay under drift or mis-generalize on edge cases, or principle-framed gates invite rationalization_ → **Causal why**: Pair non-obvious constraints and low-freedom gates with a 1-clause failure mode or payoff—stated as rationale, never as an escape condition the agent can argue it already met. Cut obvious rationale via the **no-op test**.
+
 _Prose format rules stay fuzzy, or tutorial examples bloat context_ → **Concrete examples**: Use minimal `input → output` templates _only_ to lock non-obvious output shape or granularity. Skip pedagogical examples of rules the model already understands.
 
 ### Pruning
 
-_Edits silently drop unwritten gotchas or leave stale rules behind_ → **Line inventory**: Inspect every line of an existing target document without skimming, classifying each rule or concept as _keep_, _delete_, _collapse_, _split_, _move_, _sharpen_. Tag every action as _high_ (mechanical/verifiable) or _low_ (judgment/possible unwritten gotcha) confidence, and route every _low_ item to Step 1 as an explicit decision.
+_Edits silently drop unwritten gotchas or leave stale rules behind_ → **Line inventory**: Inspect every line of an existing target document without skimming, classifying each rule or concept as _keep_, _delete_, _collapse_, _split_, _move_, _sharpen_. Tag every action as _high_ (mechanical/verifiable) or _low_ (judgment/possible unwritten gotcha) confidence, and route every _low_ item to Step 1 as an explicit decision (or report it as an open decision in audit-only mode).
 
 _Docs drift out of sync across files or sections_ → **SSOT**: Keep one authoritative home per meaning because **duplication** dilutes attention and creates maintenance drift (distinct from repeating an **anchor word** token).
 
