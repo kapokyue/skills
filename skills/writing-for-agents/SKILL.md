@@ -11,57 +11,75 @@ Every audit, draft, and check uses the **rubric**: `## Levers`.
 
 **When targeting a skill or its disclosed reference files:** Read [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) before auditing or starting Step 1.
 
-Advance only after clearing a step's `GATE`:
+Advance only after clearing a step's `assert`:
 
-```pseudocode
-ENTRY:
-  IF Create -> GOTO STEP 1
-  IF Existing target (audit or refactor):
-    - Inspect target document and any linked reference files
-    - Run line inventory; diagnose every violation against rubric
-    IF audit only -> STOP & deliver report
-    ELSE -> carry findings into STEP 1
+```clojure
+(defn execution-loop [mode target]
+  (loop [step :entry, ctx {}]
+    (case step
+      :entry
+      (if (= mode :create)
+        (recur :step-1 ctx)
+        (let [_    (inspect target "and any linked reference files")
+              inv  (run "line inventory")
+              diag (diagnose inv "every violation against rubric and (for skills) SKILL-MECHANICS.md")
+              next (assoc ctx :inventory inv :diagnostics diag)]
+          (if (= mode :audit-only)
+            (deliver-report next)
+            (recur :step-1 next))))
 
-STEP 1: MAP_AND_SETTLE (requires grill-me, fail-fast)
-  WHY: Unsettled branches and guessed env facts turn drafting into rework.
-  DO:  Map target's design tree around rubric (degrees of freedom, context load
-       vs. cognitive load, bounded context, progressive disclosure); settle
-       every open branch and reopen decisions via grill-me.
-  GATE: All design-tree branches settled with user AND all target-relevant
-        inspectable env facts extracted.
-  ON_FAIL(required env/runtime fact uninspectable): HALT -> surface gap to user.
+      :step-1 ;; map-and-settle
+      ;; WHY: Unsettled branches and guessed env facts turn drafting into rework.
+      (let [_       (require-fail-fast :grill-me)
+            tree    (map-design-tree "around rubric"
+                      ["degrees of freedom" "context load vs. cognitive load"
+                       "bounded context" "progressive disclosure"])
+            settled (settle-via-grill-me tree ctx)]
+        (if "required env or runtime fact uninspectable"
+          (halt "surface gap to user")
+          (do (assert (and "all design-tree branches settled with user"
+                           "all target-relevant inspectable env facts extracted"))
+              (recur :step-2 (assoc ctx :settled settled)))))
 
-STEP 2: ARCHITECT_AND_DRAFT
-  DO:  Draft target freely from settled design tree; match each section to its
-       degrees of freedom and apply rubric directly.
-  GATE: Full draft with zero unfinished placeholders, checkable criteria on
-        every constrained procedural step, all applicable rubric rules
-        satisfied, AND (for edits) 100% of non-deleted line inventory accounted
-        for.
-  ON_FAIL(missing or contradictory requirement): HALT -> GOTO STEP 1.
+      :step-2 ;; architect-and-draft
+      (let [draft (draft-freely "from settled design tree; match degrees of freedom; apply rubric")]
+        (if "missing or contradictory requirement"
+          (recur :step-1 (assoc ctx :draft draft :gap "missing or contradictory requirement"))
+          (do (assert (and "full draft with zero unfinished placeholders"
+                           "checkable criteria on every constrained procedural step"
+                           "all applicable rubric rules satisfied"
+                           (or (= mode :create)
+                               "100% of non-deleted line inventory accounted for")))
+              (recur :step-3 (assoc ctx :draft draft)))))
 
-STEP 3: COLD_READER_LOOP
-  WHY: Author blindness and long-conversation drift hide defects until verified
-       without chat history.
-  DO:  Run Fresh auditor (or No-subagent fallback if subagents are unavailable),
-       then Reconcile findings.
-  ON_FAIL (evaluated in order):
-    1. IF out-of-target env doc contradiction -> surface to human caller.
-    2. IF repeating failure across passes, unsettled decision, or observed past
-       failure needing a structural fix -> HALT -> GOTO STEP 1.
-    3. ELSE (first-occurrence local wording, hierarchy, internal contradiction,
-       trade-off, trigger, or pruning failure) -> patch autonomously using
-       rubric -> GOTO STEP 3.
-  GATE: Full verification pass yields 0 unresolved rubric or trigger failures,
-        AND concise summary delivered (key structural changes; for edits: kept,
-        collapsed, disclosed, sharpened, deleted).
+      :step-3 ;; cold-reader-loop
+      ;; WHY: Author blindness and long-conversation drift hide defects until verified without chat history.
+      (let [raw    (if "subagents available"
+                     (run "Fresh auditor")
+                     (run "No-subagent fallback"))
+            issues (run "Reconcile" raw)]
+        (when "out-of-target env doc contradiction"
+          (surface-to-human-caller))
+        (cond
+          (or "repeating failure across passes"
+              "unsettled decision"
+              "observed past failure needing a structural fix")
+          (recur :step-1 (assoc ctx :issues issues))
+
+          "any other first-occurrence local rubric or trigger failure"
+          (do (patch-autonomously "using rubric, preserving Step 2 gate")
+              (recur :step-3 (assoc ctx :issues issues)))
+
+          :else
+          (do (assert "full verification pass yields 0 unresolved rubric or trigger failures")
+              (deliver-summary "key structural changes; for edits: kept, collapsed, disclosed, sharpened, deleted")))))))
 ```
 
 ### Step 3 Mechanics
 
 - **Fresh auditor** _(subagent, high reasoning)_: Run in a single pass with a subagent; send _only_ the draft, its linked files, the **rubric**, and (for skills) [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md). Flag every **rubric** or trigger violation.
 - **No-subagent fallback**: Run the **rubric** audit directly as a lower-confidence proxy cold reader, ignoring chat history.
-- **Reconcile** _(main agent)_: Filter auditor flags against live environment facts and observed past failures so **empirical guardrails** are not deleted as false no-ops, and check for contradictions with out-of-target environment docs before routing via `ON_FAIL`.
+- **Reconcile** _(main agent)_: Filter auditor flags against live environment facts and observed past failures so **empirical guardrails** are not deleted as false no-ops, and check for contradictions with out-of-target environment docs before routing in `:step-3`.
 
 ---
 
@@ -109,7 +127,7 @@ _Agent does superficial work instead of exhaustive legwork_ → **Demand & legwo
 
 _Agent guesses through blockers to force completion_ → **Failure routing**: State the halt-and-surface boundary (or mark hard dependencies _fail-fast_) wherever default behavior would recover when you want a halt, or halt when you want recovery. Skip routing for routine retries already gated by **completion criteria**.
 
-_Multi-step branches, retries, or back-edges stay hard to track in prose_ → **Control-flow notation**: Express non-trivial low-freedom flow in a pretrained stylized notation matching the topology—compact pseudocode or labeled fields (`GATE` / `ON_FAIL`) for linear-plus-retry loops, decision tables for multi-branch routing, Mermaid for cyclic multi-state graphs, or executable scripts for deterministic mechanics. Never invent a custom DSL or echo the same gates in prose (**SSOT**).
+_Multi-step branches, retries, or back-edges stay hard to track in prose_ → **Control-flow notation**: Express non-trivial low-freedom flow in a pretrained stylized notation matching the topology—prefer **Clojure** (with plain quoted strings for prose clauses) for gated linear-plus-retry loops, decision tables for multi-branch routing, Mermaid for cyclic multi-state graphs, or executable scripts for deterministic mechanics. Never invent a custom DSL or echo the same gates in prose (**SSOT**).
 
 ### Anchor Words, Framing & Examples
 
