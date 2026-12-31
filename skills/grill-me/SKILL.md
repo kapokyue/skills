@@ -21,7 +21,7 @@ Grill **relentlessly**, **one question at a time**, repeating until the **Comple
 
 ## TREE Artifact
 
-**Binding**: Bind _TREE_ as an agent-owned Markdown file on local disk (user- or caller-supplied path, else a descriptive `.md` filename at project root) and keep it on disk as the handoff artifact; otherwise follow **I/O failure routing**.
+**Binding**: Bind _TREE_ to an agent-maintained Markdown handoff for the user and agents. Use the user- or caller-supplied path; defaulting to a descriptive `.md` filename in the project root for reuse; otherwise follow **I/O failure routing**.
 
 **Lifecycle**: If _TREE_ is absent, create it with the initial _design tree_; read an existing _TREE_ from disk when its state is missing from context (like resuming or after compaction).
 
