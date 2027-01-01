@@ -2,7 +2,7 @@
 
 ## Invocation
 
-- **model-invoked:** Keeps a model-facing `description` (an always-loaded **context pointer**) so the agent can fire it autonomously, other skills can invoke it, and the user can still call it directly. Pays permanent **context load**. _Mechanics_: leave autonomous invocation enabled (verify target harness frontmatter), and write `description` carrying the trigger branches per the **context pointer** lever in [`SKILL.md`](SKILL.md).
+- **model-invoked:** Keeps a model-facing `description` (an always-loaded **context pointer**) so the agent can fire it autonomously, other skills can invoke it, and the user can still call it directly. Pays permanent **context load**. _Mechanics_: leave autonomous invocation enabled (verify target harness frontmatter), and write `description` carrying the trigger branches per **Variance bug** in [`SKILL.md`](SKILL.md).
 - **user-invoked:** Hides `description` from the agent's context window so only explicit user invocation triggers it, and other skills cannot invoke it on harnesses that block user-invoked cross-calls. Pays zero **context load**; rides on **cognitive load**. _Mechanics_: disable model invocation (e.g., `disable-model-invocation: true`; verify target harness), and write `description` as a one-line human summary without trigger lists.
 
 Choose **model-invoked** only when the agent or another skill must reach the skill autonomously; otherwise make it **user-invoked**.

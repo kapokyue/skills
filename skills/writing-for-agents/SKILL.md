@@ -9,21 +9,20 @@ Design for a repeatable _process_; pull structural **levers** to make that loop 
 
 Every audit, draft, and check uses the **rubric**: `## Levers`.
 
-**When targeting a skill or its disclosed reference files:** Read [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) before auditing or starting Step 1.
-
-Advance only after clearing a step's `assert`:
+**When targeting a skill or its disclosed reference files** (hereafter **skill targets**): Read [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) before auditing or starting Step 1.
 
 ```clojure
 (defn execution-loop [mode target]
+  ;; mode: :create | :audit-only | :refactor
   (loop [step :entry, ctx {}]
     (case step
       :entry
       (if (= mode :create)
         (recur :step-1 ctx)
-        (let [_    (inspect target "and any linked reference files")
-              inv  (run "line inventory")
-              diag (diagnose inv "every violation against rubric and (for skills) SKILL-MECHANICS.md")
-              next (assoc ctx :inventory inv :diagnostics diag)]
+        (let [files (inspect target "and any linked reference files")
+              inv   (run "Line inventory" files)
+              diag  (diagnose inv "every violation against rubric and (for skill targets) SKILL-MECHANICS.md")
+              next  (assoc ctx :inventory inv :diagnostics diag)]
           (if (= mode :audit-only)
             (deliver-report next)
             (recur :step-1 next))))
@@ -54,9 +53,7 @@ Advance only after clearing a step's `assert`:
 
       :step-3 ;; cold-reader-loop
       ;; WHY: Author blindness and long-conversation drift hide defects until verified without chat history.
-      (let [raw    (if "subagents available"
-                     (run "Fresh auditor")
-                     (run "No-subagent fallback"))
+      (let [raw    (run "Fresh auditor")
             issues (run "Reconcile" raw)]
         (when "out-of-target env doc contradiction"
           (surface-to-human-caller))
@@ -72,14 +69,16 @@ Advance only after clearing a step's `assert`:
 
           :else
           (do (assert "full verification pass yields 0 unresolved rubric or trigger failures")
-              (deliver-summary "key structural changes; for edits: kept, collapsed, disclosed, sharpened, deleted")))))))
+              (deliver-summary "key structural changes")))))))
 ```
 
-### Step 3 Mechanics
+### Step Mechanics
 
-- **Fresh auditor** _(subagent, high reasoning)_: Run in a single pass with a subagent; send _only_ the draft, its linked files, the **rubric**, and (for skills) [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md). Flag every **rubric** or trigger violation.
-- **No-subagent fallback**: Run the **rubric** audit directly as a lower-confidence proxy cold reader, ignoring chat history.
-- **Reconcile** _(main agent)_: Filter auditor flags against live environment facts and observed past failures so **empirical guardrails** are not deleted as false no-ops, and check for contradictions with out-of-target environment docs before routing in `:step-3`.
+**Line inventory**: Classify every line of the passed files without skimming as _keep_, _delete_, _collapse_, _split_, _move_, or _sharpen_, tagging each _high_ (mechanical) or _low_ (judgment/possible unwritten gotcha) confidence—so edits neither drop unwritten gotchas nor leave stale rules behind. Surface every _low_ item as an open decision.
+
+**Fresh auditor** _(subagent, high reasoning)_: Run in a single pass with a subagent; send _only_ the draft, its linked files, the **rubric**, and (for **skill targets**) [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md). Flag every **rubric** or trigger violation. **If subagents are unavailable:** Run the same audit scope directly as a lower-confidence proxy cold reader, ignoring chat history.
+
+**Reconcile** _(main agent)_: Filter auditor flags against live environment facts and observed past failures so **empirical guardrails** are not deleted as false no-ops, and check for contradictions with out-of-target environment docs.
 
 ---
 
@@ -91,7 +90,7 @@ Calibrate prescriptiveness per section to decide which levers to pull.
 
 _Agent breaks when reality deviates, or scripts bloat context_ → **Over-specified freedom**: Use intent, **anchor words**, and principles for judgment and drafting (high freedom), or minimal shape-locking examples for consistent reports (medium freedom).
 
-_Fragile gates, ordering constraints, or irreversible actions misfire_ → **Under-specified freedom**: Lock down with strict steps (or **control-flow notation**), exhaustive **completion criteria**, **failure routing**, **causal why**, and hard guardrails (low freedom).
+_Fragile gates, ordering constraints, or irreversible actions misfire_ → **Under-specified freedom**: Lock down with strict steps, exhaustive **completion criteria**, **failure routing**, **causal why**, and hard guardrails—or unify them in **low-freedom notation** when prose gets fragile (low freedom).
 
 ### Context Pointers & The Two Loads
 
@@ -113,7 +112,11 @@ _One concept is scattered across sections_ → **Colocating test**: Group a conc
 
 _Overloaded terms (`review`, `build`, `audit`) cause **polysemy** across files_ → **Bounded context**: Isolate domain vocabulary per file and cross boundaries only via **context pointers**.
 
-_Valid rules collide on exceptions or pull in opposite directions_ → **Trade-offs**: Resolve internal contradictions via **SSOT** or **bounded context** (surface contradictions with out-of-target docs to the human caller). Partition conditional exceptions into **mutually exclusive** cases with **bold trigger prefixes** (or **guard clauses**), and resolve continuous competing goals with **even-over** tie-breakers (_X even over Y_), keeping hard floors as **invariants**.
+_Rules conflict across sections or files_ → **Contradictions**: Resolve internal contradictions via **SSOT** or **bounded context**, and surface contradictions with out-of-target docs to the human caller.
+
+_Valid rules collide on exceptions_ → **Conditional exceptions**: Partition conditional exceptions into **mutually exclusive** cases with **bold trigger prefixes** (or **guard clauses**).
+
+_Valid goals pull in opposite directions_ → **Trade-offs**: Resolve continuous competing goals with **even-over** tie-breakers (_X even over Y_), keeping hard floors as **invariants**.
 
 _Attention thins even when every line is unique_ → **Sprawl**: Cut length, disclose branch-only material, or compress with **anchor words**.
 
@@ -127,7 +130,7 @@ _Agent does superficial work instead of exhaustive legwork_ → **Demand & legwo
 
 _Agent guesses through blockers to force completion_ → **Failure routing**: State the halt-and-surface boundary (or mark hard dependencies _fail-fast_) wherever default behavior would recover when you want a halt, or halt when you want recovery. Skip routing for routine retries already gated by **completion criteria**.
 
-_Multi-step branches, retries, or back-edges stay hard to track in prose_ → **Control-flow notation**: Express non-trivial low-freedom flow in a pretrained stylized notation matching the topology—prefer **Clojure** (with plain quoted strings for prose clauses) for gated linear-plus-retry loops, decision tables for multi-branch routing, Mermaid for cyclic multi-state graphs, or executable scripts for deterministic mechanics. Never invent a custom DSL or echo the same gates in prose (**SSOT**).
+_Multi-step branches, retries, gates, or failure paths stay hard to track in prose_ → **Low-freedom notation**: Unify non-trivial low-freedom logic—control flow, `assert` **completion criteria**, `halt`/`fail-fast` **failure routing**, and inline `;; WHY:` **causal why**—in **Clojure** (`clojure` code block) with plain quoted strings for prose clauses, for either top-level flows or colocated sections. Skip for flat invariants or single-branch rules, and never echo the same gates in prose (**SSOT**).
 
 ### Anchor Words, Framing & Examples
 
@@ -140,8 +143,6 @@ _Bare rules decay under drift or mis-generalize on edge cases, or principle-fram
 _Prose format rules stay fuzzy, or tutorial examples bloat context_ → **Concrete examples**: Use minimal `input → output` templates _only_ to lock non-obvious output shape or granularity. Skip pedagogical examples of rules the model already understands.
 
 ### Pruning
-
-_Edits silently drop unwritten gotchas or leave stale rules behind_ → **Line inventory**: Inspect every line of an existing target document without skimming, classifying each rule or concept as _keep_, _delete_, _collapse_, _split_, _move_, _sharpen_. Tag every action as _high_ (mechanical/verifiable) or _low_ (judgment/possible unwritten gotcha) confidence, and route every _low_ item to Step 1 as an explicit decision (or report it as an open decision in audit-only mode).
 
 _Docs drift out of sync across files or sections_ → **SSOT**: Keep one authoritative home per meaning because **duplication** dilutes attention and creates maintenance drift (distinct from repeating an **anchor word** token).
 
